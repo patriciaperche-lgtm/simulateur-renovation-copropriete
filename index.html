@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur rénovation copropriété</title>
+<meta name="description" content="Simulez votre reste à charge et votre éco-prêt à taux zéro pour la rénovation énergétique de votre copropriété.">
+<style>
+/* VOICE   outil d'argent entre voisins : posé, exact, rassurant
+   IDEA    l'appel de fonds du syndic, redessiné : votre lot, votre quote-part, vos lignes
+   PICTURE l'immeuble (8 fenêtres, 8 logements) qui se remplit d'aides depuis le sol
+   COLOUR  crème #F0EFEB, ardoise #4A6275 dominant, sauge #9FC7AA = cases à remplir et aides, sable #D6CE95 = aides individuelles
+   TYPE    Georgia pour titres et textes, Arial pour libellés, champs et montants
+   LAYOUT  ordinateur : saisie à gauche, votre part en direct à droite ; téléphone : titre, part, saisie, barre fixe */
+:root{color-scheme:light;--bg:#F0EFEB;--surf:#FFFFFF;--ink:#1E2A33;--muted:#53626E;--line:#DAD7CE;--slate:#4A6275;--slate-ink:#3E5568;--rac:#4A6275;--roof:#33444F;--sage:#9FC7AA;--sage-bg:#E7F2E9;--sage-ink:#2D5739;--sand:#D6CE95;--sand-bg:#F5F1DC;--sand-ink:#5A521E;--head:#4A6275;--tint:#E8EEF2;--err:#A63D2F;--cream:#F0EFEB;--sans:Arial,"Helvetica Neue",Helvetica,sans-serif;--serif:Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121A20;--surf:#1B252D;--ink:#F0EFEB;--muted:#B3BFC8;--line:#2F3D48;--slate-ink:#A9C3D6;--rac:#7393AB;--roof:#5E7182;--sage-bg:#1C3124;--sage-ink:#BFE1C9;--sand-bg:#2F2C18;--sand-ink:#E9E2B0;--head:#1F2E39;--tint:#22323D;--err:#F0A090}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121A20;--surf:#1B252D;--ink:#F0EFEB;--muted:#B3BFC8;--line:#2F3D48;--slate-ink:#A9C3D6;--rac:#7393AB;--roof:#5E7182;--sage-bg:#1C3124;--sage-ink:#BFE1C9;--sand-bg:#2F2C18;--sand-ink:#E9E2B0;--head:#1F2E39;--tint:#22323D;--err:#F0A090}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--serif);overflow-x:hidden;overflow-x:clip}
+a{color:var(--slate-ink);text-underline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:20px;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none !important}
+.calc-t{max-width:880px;margin-top:24px}
+.occ-h{margin:12px 0 0}
+#occ-no{margin:12px 0 0;font:15px/1.45 var(--sans);color:var(--muted)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--surf)}
+.intro{margin:10px 0 0;color:var(--muted);max-width:70ch}
+.top{background:var(--head);color:var(--cream);padding-block:clamp(26px,3.2vw,44px)}
+.lead{font-size:18px;max-width:60ch;margin:14px 0 0}
+.nav{background:var(--surf);border-bottom:1px solid var(--line);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.nav a{flex:none;padding:13px 12px 10px;font:700 15px var(--sans);color:var(--ink);text-decoration:none;border-bottom:3px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-bottom-color:var(--sage)}
+@media (min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.sim .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,30px)}
+@media (min-width:1101px) and (min-height:720px){.out{position:sticky;top:64px}}
+.grp{border:0;margin:22px 0 0;padding:0}
+.grp>legend{font:700 14px var(--sans);color:var(--muted);padding:0;margin-bottom:2px}
+.field{border:0;margin:0;padding:10px 0;display:grid;gap:8px}
+fieldset.field>legend{padding:0;margin-bottom:8px}
+.lab{font:700 16px var(--sans)}
+.unit{position:relative;display:flex;align-items:center}
+.unit .inp{padding-right:72px}
+.unit span{position:absolute;right:14px;font:700 16px var(--sans);color:var(--sage-ink);pointer-events:none;white-space:nowrap}
+.inp{width:100%;min-height:50px;padding:12px 14px;font:700 18px var(--sans);color:var(--ink);background:var(--sage-bg);border:2px solid var(--sage);border-radius:10px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:var(--muted);font-weight:400}
+.inp:focus{outline:3px solid var(--slate-ink);outline-offset:2px}
+.inp[aria-invalid=true]{border-color:var(--err)}
+.help{margin:0;font:14px/1.45 var(--sans);color:var(--muted)}
+.err{margin:0;font:700 14px var(--sans);color:var(--err)}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
+.seg{display:flex;gap:8px}
+.seg input,.cards input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{flex:1;min-height:48px;display:grid;place-items:center;padding:8px 12px;border:2px solid var(--sage);border-radius:10px;background:var(--sage-bg);font:700 16px var(--sans);cursor:pointer}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cards label{display:grid;gap:2px;padding:10px 14px;border:2px solid var(--sage);border-radius:10px;background:var(--sage-bg);cursor:pointer;font:14px/1.35 var(--sans)}
+.cards label b{font-size:16px}
+.seg input:checked+label,.cards input:checked+label{background:var(--slate);border-color:var(--slate);color:#FFFFFF}
+.seg input:focus-visible+label,.cards input:focus-visible+label{outline:3px solid var(--slate-ink);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (min-width:1000px),(min-width:521px) and (max-width:700px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{display:flex;gap:6px}
+.step button{flex:none;width:50px;min-height:50px;border-radius:10px;border:2px solid var(--sage);background:var(--surf);color:var(--ink);font:700 22px var(--sans);cursor:pointer}
+.step .inp{text-align:center}
+.cat{margin-top:6px;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cat-t{margin:0;font:16px var(--sans)}
+.cat-t strong{font-size:18px;white-space:nowrap}
+.scale{position:relative;display:flex;height:12px;margin:14px 0 8px}
+.scale i{height:100%;transition:flex-grow .4s}
+.scale i:first-child{border-radius:6px 0 0 6px}
+.scale i:last-of-type{border-radius:0 6px 6px 0}
+.s1{background:var(--sage)}.s2{background:var(--sand)}.s3{background:#A9BAC7}.s4{background:var(--line)}
+.mark{position:absolute;top:-6px;width:5px;height:24px;margin-left:-2px;background:var(--ink);border-radius:3px;transition:left .4s}
+.skey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font:13px var(--sans);color:var(--muted)}
+.skey span{display:inline-flex;align-items:center;gap:6px}
+.skey i{width:12px;height:12px;border-radius:3px}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:2px solid var(--slate);background:var(--slate);color:#FFFFFF;font:700 15px var(--sans);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--slate-ink);border-color:var(--slate-ink)}
+.btn:focus-visible,.step button:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.privacy{margin:14px 0 0;font:14px var(--sans);color:var(--muted)}
+.lbl{margin:0;font:700 16px var(--sans);letter-spacing:0}
+.big{margin:6px 0 0;font:700 clamp(44px,6.4vw,72px)/1 var(--sans);letter-spacing:-.02em;color:var(--slate-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{margin:10px 0 0;font-size:16px;line-height:1.45}
+.pic{display:grid;grid-template-columns:minmax(104px,38%) minmax(0,1fr);grid-template-areas:"b l" "b p";gap:18px 24px;align-items:start;margin:26px 0 0}
+.bld{grid-area:b;align-self:stretch;position:relative;display:flex;flex-direction:column;min-height:230px;margin-top:14px}
+.chim{position:absolute;top:-14px;right:22%;width:14px;height:22px;background:var(--roof)}
+.roof{height:30px;margin:0 -8px;background:var(--roof);clip-path:polygon(0 100%,11% 0,89% 0,100% 100%)}
+.facade{position:relative;flex:1;display:flex;flex-direction:column;background:var(--bg);border:3px solid var(--roof);border-top:0;overflow:hidden}
+.lay{flex:0 1 0;transition:flex-grow .6s ease}
+.l-rac{background:var(--rac)}.l-ind{background:var(--sand)}.l-col{background:var(--sage)}
+.wins{position:absolute;inset:12px 14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.2fr);gap:10px 18%;pointer-events:none}
+.wins i{background:rgba(240,239,235,.38);border:2px solid rgba(240,239,235,.8);border-radius:3px 3px 0 0}
+.wins .door{grid-column:1/3;justify-self:center;width:30%;background:rgba(30,42,51,.38);border-bottom:0}
+.bld.empty .wins i{border-color:var(--line)}
+.ground{height:8px;margin:0 -12px;background:var(--roof);border-radius:0 0 4px 4px}
+.legend{grid-area:l;list-style:none;margin:0;padding:0;display:grid;gap:14px;font:15px/1.35 var(--sans)}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:1px 10px;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;align-self:center}
+.sw.rac{background:var(--rac)}.sw.ind{background:var(--sand)}.sw.col{background:var(--sage)}
+.legend b{grid-column:2;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend small{grid-column:2;color:var(--muted);font-size:13px}
+.ptz{grid-area:p;padding-top:16px;border-top:1px solid var(--line)}
+@media (max-width:1100px){.pic{grid-template-areas:"b l" "p p";align-items:end}.ptz{margin-top:6px}}
+.mid{margin:4px 0 6px;font:700 clamp(28px,2.6vw,36px)/1.1 var(--sans);color:var(--slate-ink);white-space:nowrap}
+.mid .per{font-size:18px;color:var(--muted)}
+.cmp{display:grid;gap:6px;margin-top:12px;font:14px var(--sans)}
+.cmp .row{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:8px}
+.cmp .row.on{background:var(--sage-bg);font-weight:700}
+.cmp .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.cmp .bar i{display:block;height:100%;width:0;background:var(--slate);border-radius:5px;transition:width .4s}
+.cmp b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.elig{margin:12px 0 0;font:700 14px var(--sans);color:var(--sage-ink)}
+.elig.no{color:var(--err)}
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;justify-content:space-between;gap:12px;padding:12px max(16px,5vw) calc(12px + env(safe-area-inset-bottom,0px));background:var(--head);color:var(--cream);font:15px var(--sans)}
+.sticky b{font-size:17px;white-space:nowrap}
+.sticky{text-decoration:none}
+.sticky.show{display:flex}
+.scroll{overflow-x:auto}
+.tab{width:100%;border-collapse:collapse;font:15px/1.45 var(--sans)}
+.tab th{text-align:left;padding:10px;border-bottom:2px solid var(--slate-ink);vertical-align:bottom}
+.tab td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tab .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tab tr.tot td{font-weight:700}
+.tab tr.key td{font-weight:700;font-size:17px;color:var(--slate-ink);background:var(--tint)}
+.note{margin:12px 0 0;font:14px/1.5 var(--sans);color:var(--muted);max-width:110ch}
+.wordy{margin-top:22px;font-size:14.5px}
+.wordy td:first-child{font-weight:700;font-family:var(--serif);font-size:16px}
+.wordy ul{margin:0;padding-left:18px}
+.wordy li{margin:2px 0}
+.wordy td.dyn{background:var(--tint)}
+.wordy td.dyn b{white-space:nowrap}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
+.plaf th,.plaf td{text-align:right}
+.plaf th:first-child,.plaf td:first-child{text-align:left}
+.qa{margin-top:14px}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{cursor:pointer;padding:14px 0;font:700 17px/1.35 var(--serif);list-style:none;display:flex;justify-content:space-between;gap:16px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";flex:none;font:700 22px/1 var(--sans);color:var(--slate-ink)}
+.qa details[open] summary::after{content:"\2212"}
+.qa p{margin:0 0 16px}
+.foot{background:var(--head);color:var(--cream);padding-bottom:calc(clamp(28px,4vw,60px) + 56px)}
+.foot a{color:var(--cream)}
+.foot .g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 48px}
+.foot h2{font-size:24px}
+.foot ul{margin:12px 0 0;padding-left:18px;font:14px/1.55 var(--sans)}
+.foot p{margin:12px 0 0;font:14px/1.55 var(--sans)}
+@media (max-width:860px){.half,.foot .g{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.sim .grid{grid-template-columns:minmax(0,1fr)}.tab{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font:700 13px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}.stack td:first-child::before{display:none}.wordy td.dyn{padding:8px 10px;border-radius:8px}}
+@media (max-width:420px){.tab th,.tab td{padding:8px 5px}.tab{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media print{.nav,.sticky,.privacy,input[type=range]{display:none !important}.out{position:static}.band{padding:14px 0}body{background:#FFFFFF;color:#000000}}
+</style>
+</head>
+<body>
+<header class="top band">
+<div class="wrap">
+<h1>Simulateur du reste à charge</h1>
+<p class="lead">Rénovation énergétique de la copropriété. Scénario retenu en deux étapes&nbsp;: gain de 41&nbsp;% puis 43&nbsp;%, étiquette F avant travaux, D après.</p>
+</div>
+</header>
+<nav class="nav" aria-label="Sections de la page"><div class="wrap">
+<a href="#simulateur">Simulateur</a><a href="#calcul">Calcul détaillé</a><a href="#aides">Aides</a><a href="#financement">Financement</a><a href="#plafonds">Plafonds de revenus</a><a href="#questions">Questions</a>
+</div></nav>
+<main>
+<section class="band sim" id="simulateur">
+<div class="wrap grid">
+<form class="panel" id="form" novalidate>
+<h2>Vos informations</h2>
+<p class="intro">C'est ici que vous renseignez vos informations&nbsp;: complétez les cases vertes ci-dessous. Il vous est demandé le coût prévisionnel des travaux, la durée de l'éco-prêt, vos tantièmes et votre statut&nbsp;; si vous êtes occupant, votre revenu fiscal de référence et le nombre de personnes du logement. Exemple pré-rempli&nbsp;: 62 tantièmes, bailleur.</p>
+<noscript><p class="err">Le simulateur a besoin de JavaScript pour calculer.</p></noscript>
+<fieldset class="grp"><legend>Le projet</legend>
+<div class="field">
+<label class="lab" for="m">Coût prévisionnel des travaux TTC</label>
+<div class="unit"><input class="inp" id="m" inputmode="numeric" autocomplete="off" value="500 000"><span>€</span></div>
+<input type="range" id="m-range" min="100000" max="1000000" step="5000" value="500000" aria-label="Ajuster le coût prévisionnel des travaux">
+<p class="help">Faites glisser le curseur, ou saisissez le montant, pour modifier le coût prévisionnel des travaux de toute la copropriété, TVA à 5,5&nbsp;% comprise. N'ajoutez pas les honoraires du cabinet AMO&nbsp;: ils sont comptés automatiquement.</p>
+<p class="err" id="e-m" hidden>Indiquez un montant en euros, sans lettres.</p>
+</div>
+<fieldset class="field"><legend class="lab">Durée de l'éco-prêt à taux zéro</legend>
+<div class="seg">
+<input type="radio" name="dur" id="dur10" value="10"><label for="dur10">10 ans</label>
+<input type="radio" name="dur" id="dur20" value="20" checked><label for="dur20">20 ans</label>
+</div>
+<p class="help">Choisissez la durée de l'éco-prêt à taux zéro. La durée définitive sera la même pour tous, votée en assemblée générale&nbsp;: 20 ans au maximum.</p>
+</fieldset>
+</fieldset>
+<fieldset class="grp"><legend>Votre lot</legend>
+<div class="field">
+<label class="lab" for="tant">Vos tantièmes de charges communes</label>
+<div class="unit"><input class="inp" id="tant" inputmode="numeric" autocomplete="off" value="62"><span>/ 786</span></div>
+<p class="help">Renseignez vos tantièmes&nbsp;: sur votre appel de fonds, additionnez le nombre placé avant «&nbsp;/&nbsp;786&nbsp;» pour chacun de vos lots (appartement, cave, WC…). Exemple&nbsp;: 60 + 2 = 62. <span id="o-q"></span></p>
+<p class="err" id="e-tant" hidden>Indiquez un nombre entier entre 0 et 786.</p>
+</div>
+</fieldset>
+<fieldset class="grp"><legend>Votre situation</legend>
+<fieldset class="field"><legend class="lab">Votre statut</legend>
+<div class="cards">
+<input type="radio" name="st" id="st-occ" value="occ"><label for="st-occ"><b>Occupant</b><span>Vous habitez le logement</span></label>
+<input type="radio" name="st" id="st-bail" value="bail" checked><label for="st-bail"><b>Bailleur</b><span>Vous le louez en résidence principale</span></label>
+<input type="radio" name="st" id="st-aut" value="aut"><label for="st-aut"><b>Autre</b><span>Résidence secondaire ou logement vacant</span></label>
+</div>
+<p class="help">Sélectionnez votre statut&nbsp;: occupant, bailleur ou autre. Les aides individuelles sont réservées aux propriétaires occupants, l'éco-prêt aux résidences principales.</p>
+</fieldset>
+<p class="cat" id="occ-no">Le revenu fiscal de référence et le nombre de personnes ne sont demandés qu'aux propriétaires occupants&nbsp;: en tant que bailleur ou pour un autre statut, vous n'avez rien à renseigner ici.</p>
+<div id="occ-block">
+<p class="help occ-h">Réservé aux propriétaires occupants&nbsp;: renseignez votre revenu fiscal de référence et le nombre de personnes dans le logement. Votre catégorie de revenus s'affiche alors&nbsp;: très modeste, modeste, intermédiaire ou supérieure.</p>
+<div class="two">
+<div class="field">
+<label class="lab" for="rfr">Revenu fiscal de référence</label>
+<div class="unit"><input class="inp" id="rfr" inputmode="numeric" autocomplete="off" placeholder="ex. 38 540"><span>€</span></div>
+<p class="help">En première page de votre dernier avis d'impôt sur le revenu. Si plusieurs personnes du logement ont un avis, additionnez leurs revenus fiscaux de référence.</p>
+</div>
+<div class="field">
+<label class="lab" for="np">Personnes dans le logement</label>
+<div class="step"><button type="button" id="np-m" aria-label="Une personne de moins">&minus;</button><input class="inp" id="np" inputmode="numeric" autocomplete="off" placeholder="ex. 2"><button type="button" id="np-p" aria-label="Une personne de plus">+</button></div>
+<p class="help">Toutes les personnes qui vivent dans le logement, vous compris.</p>
+<p class="err" id="e-np" hidden>Entre 1 et 20 personnes.</p>
+</div>
+</div>
+<div class="cat">
+<p class="cat-t">Votre catégorie de revenus&nbsp;: <strong id="o-cat"></strong></p>
+<div class="scale" aria-hidden="true"><i class="s1" id="s1"></i><i class="s2" id="s2"></i><i class="s3" id="s3"></i><i class="s4" id="s4"></i><b class="mark" id="mark" hidden></b></div>
+<p class="skey" aria-hidden="true"><span><i class="s1"></i>très modeste</span><span><i class="s2"></i>modeste</span><span><i class="s3"></i>intermédiaire</span><span><i class="s4"></i>supérieure</span></p>
+<p class="help" id="o-catn"></p>
+</div>
+</div>
+</fieldset>
+<p class="privacy">Vos données restent dans votre navigateur&nbsp;: rien n'est envoyé ni enregistré.</p>
+</form>
+<aside class="panel out" id="part">
+<h2 class="lbl">Votre reste à charge</h2>
+<p class="big" id="o-rac" aria-live="polite"></p>
+<p class="sub" id="o-sub"></p>
+<div class="pic">
+<div class="bld" id="bld" aria-hidden="true">
+<i class="chim"></i><div class="roof"></div>
+<div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-ind" id="b-ind"></div><div class="lay l-col" id="b-col"></div>
+<div class="wins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="door"></i></div></div>
+<div class="ground"></div>
+</div>
+<ul class="legend">
+<li><i class="sw rac"></i><span>Votre reste à charge</span><b id="g-rac"></b></li>
+<li><i class="sw ind"></i><span>Aides individuelles</span><b id="g-ind"></b><small id="g-indn"></small></li>
+<li><i class="sw col"></i><span>Aides collectives</span><b id="g-col"></b><small>MaPrimeRénov' Copropriété et Ma Rénov' POLD</small></li>
+</ul>
+<div class="ptz">
+<p class="lbl">Éco-prêt à taux zéro sur <span id="o-dur"></span></p>
+<p class="mid"><span id="o-mens"></span> <span class="per">par mois</span></p>
+<p class="help" id="o-ptz"></p>
+<div class="cmp">
+<div class="row" id="r10"><span>Sur 10 ans</span><span class="bar"><i id="c10"></i></span><b id="v10"></b></div>
+<div class="row" id="r20"><span>Sur 20 ans</span><span class="bar"><i id="c20"></i></span><b id="v20"></b></div>
+</div>
+<p class="elig" id="o-elig"></p>
+</div>
+</div>
+</aside>
+</div>
+</section>
+<a class="sticky" id="sticky" href="#part" aria-label="Voir votre reste à charge"><span>Reste à charge <b id="st-rac"></b></span><span><b id="st-m"></b> par mois</span></a>
+
+<section class="band alt" id="calcul">
+<div class="wrap">
+<h2>Votre calcul, ligne par ligne</h2>
+<p class="intro" id="calc-intro"></p>
+<div class="calc-t"><div class="scroll"><table class="tab" id="t-calc"><thead><tr><th>Ligne</th><th class="r">Copropriété</th><th class="r">Vous</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Colonne copropriété&nbsp;: le reste à charge s'entend avant les aides individuelles des occupants. Les honoraires du cabinet AMO (7&nbsp;% du coût TTC des travaux) ne sont comptés qu'une fois.</p></div>
+</div>
+</section>
+
+<section class="band" id="aides">
+<div class="wrap">
+<h2>Les aides de votre scénario</h2>
+<p class="intro">La dernière colonne suit vos saisies dans le simulateur.</p>
+<div class="scroll"><table class="tab wordy stack" id="t-aides"><colgroup><col style="width:14%"><col style="width:27%"><col style="width:17%"><col style="width:24%"><col style="width:18%"></colgroup><thead><tr><th>Subvention / Dispositif</th><th>Application exacte au scénario retenu (41&nbsp;% / 43&nbsp;% de gain)</th><th>Cadre / Organisme</th><th>Conditions d'éligibilité</th><th>Taux &amp; Montant retenu pour votre scénario</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Non retenus dans le calcul&nbsp;: bonus «&nbsp;copropriété fragile&nbsp;» (+20 points, impayés d'au moins 8&nbsp;% du budget ou quartier NPNRU)&nbsp;; aides sur les honoraires (l'Anah finance 50&nbsp;% d'une mission d'AMO, jusqu'à 1&nbsp;000&nbsp;€ HT par logement, et la Métropole du Grand Paris jusqu'à 10&nbsp;000&nbsp;€ de maîtrise d'œuvre de conception)&nbsp;: à vérifier sur le contrat du cabinet AMO.</p>
+</div>
+</section>
+
+<section class="band alt" id="financement">
+<div class="wrap">
+<h2>Financer votre part</h2>
+<p class="intro">Les solutions de financement associées à ce scénario.</p>
+<div class="scroll"><table class="tab wordy stack" id="t-fin"><colgroup><col style="width:17%"><col style="width:27%"><col style="width:22%"><col style="width:34%"></colgroup><thead><tr><th>Dispositif</th><th>Application au scénario</th><th>Organisme / Support</th><th>Conditions &amp; Modalités</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<section class="band" id="plafonds">
+<div class="wrap half">
+<div>
+<h2>Plafonds de revenus en Île-de-France</h2>
+<p class="intro">Revenu fiscal de référence du foyer, plafonds au 1er janvier 2026.</p>
+<div class="scroll"><table class="tab plaf"><thead><tr><th>Personnes</th><th>Très modestes</th><th>Modestes</th><th>Intermédiaires</th></tr></thead><tbody id="t-plaf"></tbody></table></div>
+<p class="note">Au-delà du plafond «&nbsp;intermédiaires&nbsp;»&nbsp;: catégorie supérieure. Prime MaPrimeRénov'&nbsp;: très modestes et modestes&nbsp;; aide du Département&nbsp;: très modestes, modestes et intermédiaires.</p>
+</div>
+<div id="questions">
+<h2>Questions fréquentes</h2>
+<div class="qa">
+<details open><summary>Je loue mon logement&nbsp;: mon locataire paiera-t-il les travaux&nbsp;?</summary><p>Non. Votre part des travaux et des honoraires reste à votre charge&nbsp;: elle ne fait pas partie des charges récupérables sur le locataire, en location vide comme meublée. Tant que le logement est classé F ou G, le loyer ne peut pas non plus être augmenté. Seule exception, limitée et réservée aux locations vides&nbsp;: une «&nbsp;contribution au partage des économies de charges&nbsp;», souvent un forfait de 10 à 20&nbsp;€ par mois, possible après les travaux et sous conditions. L'ADIL des Hauts-de-Seine conseille gratuitement les bailleurs.</p></details>
+<details><summary>Comment les aides sont-elles versées&nbsp;?</summary><p>Les aides collectives (MaPrimeRénov' Copropriété, Ma Rénov' POLD) sont versées au syndicat et viennent en déduction des appels de fonds, surtout après les travaux&nbsp;; un préfinancement bancaire peut les avancer pendant le chantier. Les aides individuelles sont demandées sur dossier pour chaque propriétaire occupant éligible.</p></details>
+<details><summary>Pourquoi les deux étapes sont-elles comptées ensemble&nbsp;?</summary><p>Pour MaPrimeRénov' Copropriété, les deux étapes forment un seul programme&nbsp;: gain de 41&nbsp;% puis 43&nbsp;%. Avec deux dossiers séparés, la seconde étape (gain propre d'environ 2&nbsp;%) ne serait pas éligible seule. Point à valider avec le cabinet AMO.</p></details>
+<details><summary>Mon reste à charge dépasse 50&nbsp;000&nbsp;€&nbsp;: que se passe-t-il&nbsp;?</summary><p>L'éco-prêt à taux zéro finance au plus 50&nbsp;000&nbsp;€ par logement. Le simulateur affiche alors le complément à payer comptant.</p></details>
+<details><summary>Le montant affiché est-il définitif&nbsp;?</summary><p>Non. C'est une simulation indicative, sans valeur contractuelle&nbsp;: les aides sont attribuées sur dossier et le coût final dépendra des devis votés en assemblée générale.</p></details>
+<details><summary>Mes données sont-elles enregistrées&nbsp;?</summary><p>Non. Le calcul se fait dans votre navigateur&nbsp;: rien n'est envoyé ni conservé. En fermant la page, vos saisies disparaissent.</p></details>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="band foot">
+<div class="wrap g">
+<div>
+<h2>Sources</h2>
+<ul>
+<li>Présentation du cabinet AMO (assistance à maîtrise d'ouvrage), 18 novembre 2026, et scénario 3 de l'audit énergétique</li>
+<li><a href="https://www.anil.org/aj-maprimerenov-copropriete/">ANIL&nbsp;: MaPrimeRénov' Copropriété</a></li>
+<li><a href="https://www.economie.gouv.fr/particuliers/faire-des-economies-denergie/maprimerenov-copropriete-tout-savoir-sur-laide-la-renovation-des-parties-communes">economie.gouv.fr&nbsp;: MaPrimeRénov' Copropriété</a></li>
+<li><a href="https://www.parisouestladefense.fr/app/uploads/2026/10/Reglement-Ma-RenovPOLD-2026.pdf">Règlement Ma Rénov' Paris Ouest La Défense, septembre 2026</a></li>
+<li><a href="https://www.hauts-de-seine.fr/fileadmin/user_upload/Espace_presse/Communiques_et_dossiers_presse/Urbanisme_et_logement/CP_HabitatPrive.pdf">Département des Hauts-de-Seine&nbsp;: aide à l'habitat privé</a></li>
+<li><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F38064">Service-public.fr&nbsp;: éco-prêt à taux zéro copropriétés</a></li>
+<li><a href="https://www.ecologie.gouv.fr/politiques-publiques/eco-pret-taux-zero-eco-ptz">Ministère de la Transition écologique&nbsp;: éco-PTZ</a></li>
+<li><a href="https://www.anil.org/votre-besoin/renover/contribution-du-locataire-au-partage-des-economies-de-charges/">ANIL&nbsp;: contribution du locataire au partage des économies de charges</a></li>
+</ul>
+</div>
+<div>
+<h2>À savoir</h2>
+<p>Simulation indicative, sans valeur contractuelle. Règles des aides vérifiées en novembre 2026.</p>
+<p>Page préparée pour les copropriétaires de l'immeuble. Pour toute question sur le projet, adressez-vous au conseil syndical ou au cabinet AMO.</p>
+</div>
+</div>
+</footer>
+<script>
+/* Moteur de calcul : mêmes règles que le Google Sheet « Mon reste à charge » (novembre 2026). */
+const P = {
+  fee: 0.07, nlog: 8, ttot: 786, tva: 0.055, plaf: 25000, rate: 0.40, poldF: 19000, cap: 0.75,
+  ptm: 3000, pm: 1500, d92t: 0.15, d92p: 7000, d92b: 1000, d92min: 500, ezg: 50000, garc: 31.2,
+  ceil: { TM: [24031, 35270, 42357, 49455, 56580], M: [29253, 42933, 51564, 60208, 68877],
+          I: [40851, 60051, 71846, 84562, 96817] },
+  inc: { TM: 7116, M: 8663, I: 12257 }
+};
+const CAT_TODO = 'À compléter';
+function plafond(k, np) {
+  const n = Math.max(1, Math.round(np));
+  return P.ceil[k][Math.min(n, 5) - 1] + Math.max(0, n - 5) * P.inc[k];
+}
+function categorie(rfr, np) {
+  if (!Number.isFinite(rfr) || !Number.isFinite(np) || np < 1) return CAT_TODO;
+  if (rfr <= plafond('TM', np)) return 'Très modeste';
+  if (rfr <= plafond('M', np)) return 'Modeste';
+  if (rfr <= plafond('I', np)) return 'Intermédiaire';
+  return 'Supérieure';
+}
+function calc(e) {
+  const m = Math.max(0, e.m || 0), dur = e.dur === 10 ? 10 : 20;
+  const tantOk = Number.isFinite(e.tant) && e.tant >= 0 && e.tant <= P.ttot;
+  const q = tantOk ? e.tant / P.ttot : 0;
+  const occ = e.st === 'occ', aut = e.st === 'aut';
+  const ctot = m * (1 + P.fee) * q;
+  const ht = m / (1 + P.tva), plafT = P.plaf * P.nlog, base = Math.min(ht, plafT);
+  const mprT = base * P.rate;
+  const poldT = m <= 0 ? 0 : Math.max(0, Math.min(P.poldF, m * P.cap - mprT));
+  const ampr = mprT * q, apold = poldT * q;
+  const cat = categorie(e.rfr, e.np);
+  const aprime = occ && ctot > 0 ? (cat === 'Très modeste' ? P.ptm : cat === 'Modeste' ? P.pm : 0) : 0;
+  const trav = m * q;
+  const brut92 = P.d92t * Math.min(trav / (1 + P.tva), P.d92p) + P.d92b;
+  const a92 = occ && trav > 0 && ['Très modeste', 'Modeste', 'Intermédiaire'].includes(cat)
+    ? (brut92 < P.d92min && cat !== 'Très modeste' ? 0 : brut92) : 0;
+  const aides = Math.min(ampr + apold + aprime + a92, ctot);
+  const rac = Math.max(0, ctot - aides);
+  const elig = rac <= 0 ? 'Aucun reste à charge'
+    : aut ? 'Non éligible : le logement doit être une résidence principale' : 'Éligible';
+  const fin = aut ? 0 : Math.min(rac, P.ezg);
+  const cash = rac - fin;
+  const mens = fin > 0 ? fin / (12 * dur) : 0;
+  const totC = mprT + poldT, racC = m * (1 + P.fee) - totC;
+  return {
+    m, dur, q, tantOk, occ, aut, ctot, hon: m * P.fee, ht, plafT, base, mprT, poldT, ampr, apold, cat,
+    aprime, a92, aides, rac, elig, fin, cash, mens, ann: mens * 12, mens10: fin / 120, mens20: fin / 240,
+    garT: fin / 1000 * P.garc * dur / 10, totC, racC, rac1: racC / P.ttot, travQ: trav, honQ: m * P.fee * q
+  };
+}
+if (typeof module !== 'undefined') module.exports = { P, calc, categorie, plafond, CAT_TODO };
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SP = ' ';
+const F0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const F2 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = v => F0.format(Math.round(v) || 0) + SP + '€';
+const eur2 = v => F2.format(v || 0) + SP + '€';
+const pct = v => F2.format((v || 0) * 100) + SP + '%';
+const neg = v => (v >= 0.5 ? '−' : '') + eur(v);
+const num = s => {
+  s = String(s == null ? '' : s).trim();
+  if (!s) return NaN;
+  s = s.replace(/[\s  €]/g, '');
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const v = Number(s.replace(',', '.'));
+  return Number.isFinite(v) ? v : NaN;
+};
+const EX = { m: 500000, dur: 20, tant: 62, st: 'bail' };
+
+const AIDES = [
+  ["MaPrimeRénov' Copropriété",
+   "Éligible : les deux étapes dépassent le seuil de 35 % de gain (41 % puis 43 %) sans atteindre 50 %, d'où le taux de 30 %. L'immeuble sort de l'état de passoire (F avant travaux, D après) : bonus de 10 points. Les deux étapes sont comptées comme un seul programme ; avec deux dossiers séparés, la seconde (gain propre d'environ 2 %) ne serait pas éligible seule : à valider avec l'AMO.",
+   "Anah (Agence nationale de l'habitat) ; aide collective versée au syndicat, répartie selon les tantièmes",
+   ["Immeuble de plus de 15 ans", "Copropriété immatriculée au registre national, données à jour", "Au moins 65 % des lots en habitation principale (copropriété de 20 lots ou moins)", "Gain énergétique d'au moins 35 %", "Accompagnement par un AMO et entreprises RGE", "Évaluation énergétique avant et après travaux", "Maîtrise d'œuvre complète au-delà de 100 000 € de travaux", "Pas de chaudière fioul, gaz ou charbon"], 'd-mpr'],
+  ["Aides individuelles MaPrimeRénov'",
+   "Applicables : prime forfaitaire ajoutée à l'aide collective pour les propriétaires occupants modestes et très modestes.",
+   "Anah ; demande groupée déposée par le syndicat",
+   ["Propriétaire occupant (résidence principale)", "Revenu fiscal de référence sous les plafonds Île-de-France au 1er janvier 2026"], 'd-prime'],
+  ["Aide locale « Ma Rénov' »",
+   "Applicable : le projet est une rénovation globale (gain d'au moins 35 %) qui sort l'immeuble de l'état de passoire. Le règlement de septembre 2026 remplace le pourcentage par un forfait par copropriété ; la présentation de l'AMO reprend l'ancien calcul (10 % du TTC). À confirmer avec l'ALEC POLD.",
+   "Établissement public territorial Paris Ouest La Défense (POLD), dont fait partie la commune ; dossier déposé par l'ALEC POLD",
+   ["Au moins 75 % des logements en résidence principale", "Immeuble de plus de 15 ans", "Conseil de l'ALEC POLD obligatoire, demande déposée avant le début des travaux", "Audit énergétique ou étude préalable", "Entreprises RGE", "Toutes aides confondues, 75 % du coût TTC au maximum", "Aucune condition de ressources"], 'd-pold'],
+  ["Aide départementale des Hauts-de-Seine",
+   "Applicable aux propriétaires occupants éligibles : le scénario fait gagner deux classes (F → D), ce qui ouvre le bonus de 1 000 €.",
+   "Département des Hauts-de-Seine (délibération du 3 juillet 2026 selon l'AMO) ; opérateur : SOLIHA Grand Paris",
+   ["Propriétaire occupant (résidence principale) très modeste, modeste ou intermédiaire", "Logement de plus de 15 ans", "Dossier déposé avant le début des travaux", "Engagement d'occuper le logement 6 ans", "Aide inférieure à 500 € non versée, sauf ménages très modestes"], 'd-92'],
+  ["Certificats d'économies d'énergie (CEE)",
+   "Applicable : l'isolation des murs, de la toiture et des planchers bas et la ventilation font partie des opérations standardisées ; le Coup de pouce « rénovation performante de bâtiment résidentiel collectif » a été prolongé en 2026. Montant à chiffrer par l'AMO à partir des devis.",
+   "Dispositif national (Code de l'énergie) ; prime versée par un fournisseur d'énergie",
+   ["Offre de prime obtenue avant la signature des devis", "Entreprises RGE", "Non cumulable avec le bonus « copropriété fragile » (les CEE sont alors cédés à l'Anah)"], null,
+   "Variable selon les devis et les fiches standardisées : non comptée dans le simulateur tant que l'AMO ne l'a pas chiffrée."]
+];
+const FIN = [
+  ["Éco-PTZ collectif Rénovation Globale", "Éligible : le gain dépasse 35 %, d'où un plafond de 50 000 € par logement et une durée de 20 ans au plus.",
+   "Prêt collectif à adhésion individuelle souscrit par le syndicat ; chaque participant rembourse depuis son compte",
+   ["Taux 0 % (garantie : environ 31,20 € pour 1 000 € empruntés sur 10 ans)", "Finance le reste à charge", "Résidences principales, occupées ou louées, sans condition de ressources", "Être à jour de ses charges", "Durée unique pour tous les participants, votée en AG : 20 ans au maximum", "Remboursement mensuel ou trimestriel", "Offres de prêt émises jusqu'au 31/12/2027"]],
+  ["Préfinancement bancaire des aides", "Mobilisable : avance des subventions collectives (MaPrimeRénov' Copropriété, POLD) pendant le chantier.",
+   "Banques partenaires ; prêt souscrit par le syndicat",
+   ["Jusqu'à 36 mois", "Seuls les intérêts sont à payer jusqu'au versement des aides", "Ne couvre pas les aides individuelles"]],
+  ["TVA réduite à 5,5 %", "Appliquée à l'ensemble des travaux de rénovation énergétique du scénario.", "Administration fiscale",
+   ["Logement achevé depuis plus de 2 ans", "Facturée directement par les entreprises"]]
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nb = s => esc(s).replace(/(\d) (?=\d{3}\b)/g, '$1&nbsp;').replace(/ ([%€:;?!»])/g, '&nbsp;$1').replace(/« /g, '«&nbsp;');
+const H1 = [...document.querySelectorAll('#t-aides thead th')].map(t => t.textContent);
+const H2 = [...document.querySelectorAll('#t-fin thead th')].map(t => t.textContent);
+const li = a => '<ul>' + a.map(x => '<li>' + nb(x) + '</li>').join('') + '</ul>';
+$('t-aides').tBodies[0].innerHTML = AIDES.map(r => '<tr><td data-l="' + esc(H1[0]) + '">' + nb(r[0]) + '</td><td data-l="' + esc(H1[1]) + '">' + nb(r[1]) +
+  '</td><td data-l="' + esc(H1[2]) + '">' + nb(r[2]) + '</td><td data-l="' + esc(H1[3]) + '">' + li(r[3]) + '</td><td class="dyn" data-l="' + esc(H1[4]) + '"' +
+  (r[4] ? ' id="' + r[4] + '">' : '>' + nb(r[5])) + '</td></tr>').join('');
+$('t-fin').tBodies[0].innerHTML = FIN.map(r => '<tr><td data-l="' + esc(H2[0]) + '">' + nb(r[0]) + '</td><td data-l="' + esc(H2[1]) + '">' + nb(r[1]) +
+  '</td><td data-l="' + esc(H2[2]) + '">' + nb(r[2]) + '</td><td data-l="' + esc(H2[3]) + '">' + li(r[3]) + '</td></tr>').join('');
+$('t-plaf').innerHTML = [1, 2, 3, 4, 5].map(n => '<tr><td>' + n + '</td><td>' + eur(plafond('TM', n)) + '</td><td>' + eur(plafond('M', n)) + '</td><td>' + eur(plafond('I', n)) + '</td></tr>').join('') +
+  '<tr><td>Par personne en plus</td><td>+' + SP + eur(P.inc.TM) + '</td><td>+' + SP + eur(P.inc.M) + '</td><td>+' + SP + eur(P.inc.I) + '</td></tr>';
+
+function read() {
+  const m = num($('m').value), tant = num($('tant').value), np = num($('np').value);
+  const tantBad = $('tant').value.trim() !== '' && !(Number.isInteger(tant) && tant >= 0 && tant <= P.ttot);
+  const npBad = $('np').value.trim() !== '' && !(Number.isInteger(np) && np >= 1 && np <= 20);
+  const mBad = $('m').value.trim() !== '' && !(m >= 0);
+  [['tant', tantBad], ['np', npBad], ['m', mBad]].forEach(([k, b]) => { $('e-' + k).hidden = !b; $(k).setAttribute('aria-invalid', b); });
+  return {
+    m: mBad || !Number.isFinite(m) ? 0 : m,
+    dur: $('dur10').checked ? 10 : 20,
+    tant: tantBad ? NaN : tant,
+    st: (document.querySelector('input[name=st]:checked') || {}).value || 'bail',
+    rfr: num($('rfr').value),
+    np: npBad ? NaN : np
+  };
+}
+const setT = (id, t) => { $(id).textContent = t; };
+
+function render() {
+  const e = read(), r = calc(e);
+  const n = Number.isFinite(e.np) ? Math.max(1, Math.round(e.np)) : 1;
+  const tm = plafond('TM', n), mo = plafond('M', n), it = plafond('I', n);
+  setT('o-q', r.tantOk ? 'Quote-part : ' + pct(r.q) + '.' : 'Quote-part : à calculer.');
+  $('occ-block').hidden = !r.occ; $('occ-no').hidden = r.occ;
+  setT('o-cat', r.cat);
+  const max = it * 1.3;
+  $('s1').style.flexGrow = tm; $('s2').style.flexGrow = mo - tm; $('s3').style.flexGrow = it - mo; $('s4').style.flexGrow = max - it;
+  const hasR = r.cat !== CAT_TODO;
+  $('mark').hidden = !hasR;
+  if (hasR) $('mark').style.left = Math.min(100, Math.max(0, e.rfr / max * 100)) + '%';
+  setT('o-catn', !hasR
+    ? 'Renseignez votre revenu fiscal de référence et le nombre de personnes : votre catégorie s\u2019affiche ici.'
+    : 'Pour ' + n + (n > 1 ? ' personnes' : ' personne') + ' : très modeste jusqu\u2019à ' + eur(tm) + ', modeste jusqu\u2019à ' + eur(mo) + ', intermédiaire jusqu\u2019à ' + eur(it) + ', au-delà : supérieure. Elle détermine votre prime MaPrimeRénov\u2019 et l\u2019aide du Département.');
+  const ready = r.tantOk && r.ctot > 0;
+  setT('o-rac', ready ? eur(r.rac) : 'À calculer');
+  setT('o-sub', !r.tantOk ? 'Indiquez vos tantièmes pour voir votre part.' : r.ctot <= 0 ? 'Indiquez le montant des travaux pour voir votre part.'
+    : 'Sur ' + eur(r.ctot) + ' de travaux et d’honoraires à votre charge, les aides en couvrent ' + eur(r.aides) + ', soit ' + Math.round(r.aides / r.ctot * 100) + SP + '%.');
+  const raw = r.ampr + r.apold + r.aprime + r.a92, k = raw > 0 ? r.aides / raw : 0;
+  const col = (r.ampr + r.apold) * k, ind = (r.aprime + r.a92) * k;
+  $('b-rac').style.flexGrow = ready ? r.rac : 0; $('b-ind').style.flexGrow = ready ? ind : 0; $('b-col').style.flexGrow = ready ? col : 0;
+  $('bld').classList.toggle('empty', !ready);
+  setT('g-rac', eur(r.rac)); setT('g-ind', eur(ind)); setT('g-col', eur(col));
+  setT('g-indn', !r.occ ? 'Réservées aux propriétaires occupants' : r.cat === CAT_TODO ? 'Remplissez revenu et personnes'
+    : 'Prime ' + eur(r.aprime) + ', Département ' + eur(r.a92));
+  setT('o-dur', r.dur + ' ans');
+  setT('o-mens', eur2(r.mens));
+  setT('o-ptz', r.aut ? "L'éco-prêt est réservé aux résidences principales : votre reste à charge se paie comptant ou par un autre prêt."
+    : 'Soit ' + eur2(r.ann) + ' par an. Montant financé : ' + eur(r.fin) + '. Garantie estimée : ' + eur(r.garT) + '.' + (r.cash > 0.5 ? ' À payer comptant : ' + eur(r.cash) + '.' : ''));
+  setT('v10', eur2(r.mens10)); setT('v20', eur2(r.mens20));
+  $('c10').style.width = r.fin > 0 ? '100%' : '0'; $('c20').style.width = r.fin > 0 ? '50%' : '0';
+  $('r10').classList.toggle('on', r.dur === 10); $('r20').classList.toggle('on', r.dur === 20);
+  setT('o-elig', ready ? (r.elig === 'Éligible' ? 'Éligible à l’éco-prêt à taux zéro.' : r.elig + '.') : '');
+  $('o-elig').classList.toggle('no', r.aut);
+  setT('st-rac', ready ? eur(r.rac) : '–'); setT('st-m', eur2(r.mens));
+  setT('calc-intro', r.tantOk ? 'Pour ' + F0.format(e.tant) + ' tantièmes sur 786, soit une quote-part de ' + pct(r.q) + '.' : 'Indiquez vos tantièmes dans le simulateur pour remplir la colonne « Vous ».');
+  const rows = [
+    ['Coût prévisionnel des travaux TTC', eur(r.m), eur(r.travQ)],
+    ['Honoraires du cabinet AMO (7 %)', eur(r.hon), eur(r.honQ)],
+    ['Travaux et honoraires', eur(r.m * (1 + P.fee)), eur(r.ctot), 'tot'],
+    ['MaPrimeRénov’ Copropriété : 40 % de ' + eur(r.base) + ' HT retenus', neg(r.mprT), neg(r.ampr)],
+    ['Ma Rénov’ Paris Ouest La Défense', neg(r.poldT), neg(r.apold)],
+    ['Prime MaPrimeRénov’ individuelle', '', neg(r.aprime)],
+    ['Aide du Département des Hauts-de-Seine', '', neg(r.a92)],
+    ['Reste à charge', eur(r.racC), eur(r.rac), 'key'],
+    ['Reste à charge pour 1 tantième', eur2(r.rac1), ''],
+    ['Éco-prêt à taux zéro : montant financé', '', eur(r.fin)],
+    ['Remboursement par mois sur ' + r.dur + ' ans', '', eur2(r.mens)],
+    ['Garantie du prêt (estimation)', '', eur(r.garT)],
+    ['Reste à payer comptant', '', eur(r.cash)]
+  ];
+  $('t-calc').tBodies[0].innerHTML = rows.map(x => '<tr' + (x[3] ? ' class="' + x[3] + '"' : '') + '><td>' + esc(x[0]) + '</td><td class="r">' + esc(x[1]) + '</td><td class="r">' + esc(r.tantOk ? x[2] : '') + '</td></tr>').join('');
+  const B = t => '<b>' + nb(t) + '</b>';
+  $('d-mpr').innerHTML = nb('40 % (30 % + 10 % de bonus passoire) du montant HT des travaux, pris en compte dans la limite de 25 000 € HT par logement, soit ' + eur(r.plafT) + ' HT pour 8 logements : ' + eur(r.mprT) + ' pour la copropriété, dont ') + B(eur(r.ampr) + ' pour vous') + '.';
+  $('d-prime').innerHTML = nb('1 500 € (modestes) ou 3 000 € (très modestes). ') + B('Pour vous : ' + (r.occ ? eur(r.aprime) : '0 €')) + nb(r.occ ? ' (catégorie : ' + r.cat.toLowerCase() + ').' : ' (prime réservée aux propriétaires occupants).');
+  $('d-pold').innerHTML = nb('Forfait de 15 000 € (rénovation globale) + bonus sortie de passoire de 4 000 €, dans la limite de 75 % du coût TTC toutes aides confondues : ' + eur(r.poldT) + ' pour la copropriété, dont ') + B(eur(r.apold) + ' pour vous') + nb('. Autres bonus possibles de 4 000 € chacun (biosourcés, énergies renouvelables, qualité architecturale), non comptés.');
+  $('d-92').innerHTML = nb('Aide socle de 15 % à 60 % des travaux selon les revenus (15 % retenu par prudence), sur 7 000 € HT au maximum, + bonus de 1 000 € : ') + B(eur(r.a92) + ' pour vous') + nb(r.occ ? '.' : ' (réservée aux propriétaires occupants).');
+  return { e, r };
+}
+
+function fill(x) {
+  $('m').value = F0.format(x.m); $('m-range').value = x.m;
+  $('dur' + x.dur).checked = true;
+  $('tant').value = x.tant; $('st-' + x.st).checked = true;
+  $('rfr').value = ''; $('np').value = '';
+  render();
+}
+const fmtField = id => { const v = num($(id).value); if (Number.isFinite(v) && v >= 0) $(id).value = F0.format(v); };
+$('m').addEventListener('input', () => { const v = num($('m').value); if (Number.isFinite(v)) $('m-range').value = Math.min(1000000, Math.max(100000, v)); render(); });
+$('m').addEventListener('blur', () => fmtField('m'));
+$('m-range').addEventListener('input', () => { $('m').value = F0.format(Number($('m-range').value)); render(); });
+$('rfr').addEventListener('blur', () => fmtField('rfr'));
+['tant', 'rfr', 'np'].forEach(id => $(id).addEventListener('input', render));
+document.querySelectorAll('input[name=dur],input[name=st]').forEach(x => x.addEventListener('change', render));
+const bump = d => { const v = num($('np').value); const nv = Number.isFinite(v) ? Math.min(20, Math.max(1, Math.round(v) + d)) : 1; $('np').value = nv; render(); };
+$('np-m').addEventListener('click', () => bump(-1));
+$('np-p').addEventListener('click', () => bump(1));
+$('form').addEventListener('submit', ev => ev.preventDefault());
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => { es.forEach(x => $('sticky').classList.toggle('show', !x.isIntersecting)); });
+  io.observe($('part'));
+}
+fill(EX);
+}
+</script>
+</body>
+</html>
