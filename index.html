@@ -188,8 +188,9 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <div class="seg">
 <input type="radio" name="dur" id="dur10" value="10"><label for="dur10">10 ans</label>
 <input type="radio" name="dur" id="dur15" value="15" checked><label for="dur15">15 ans</label>
+<input type="radio" name="dur" id="dur20" value="20"><label for="dur20">20 ans</label>
 </div>
-<p class="help">Choisissez la durée de l'éco-prêt à taux zéro. La durée définitive sera la même pour tous, votée en assemblée générale.</p>
+<p class="help">Choisissez la durée de l'éco-prêt à taux zéro&nbsp;: 10, 15 ou 20 ans. La durée définitive sera la même pour tous, votée en assemblée générale.</p>
 </fieldset>
 </fieldset>
 <fieldset class="grp"><legend>Votre lot</legend>
@@ -258,6 +259,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <div class="cmp">
 <div class="row" id="r10"><span>Sur 10 ans</span><span class="bar"><i id="c10"></i></span><b id="v10"></b></div>
 <div class="row" id="r15"><span>Sur 15 ans</span><span class="bar"><i id="c15"></i></span><b id="v15"></b></div>
+<div class="row" id="r20"><span>Sur 20 ans</span><span class="bar"><i id="c20"></i></span><b id="v20"></b></div>
 </div>
 <p class="elig" id="o-elig"></p>
 </div>
@@ -359,7 +361,7 @@ function categorie(rfr, np) {
   return 'Supérieure';
 }
 function calc(e) {
-  const m = Math.max(0, e.m || 0), dur = e.dur === 10 ? 10 : 15;
+  const m = Math.max(0, e.m || 0), dur = [10, 15, 20].includes(e.dur) ? e.dur : 15;
   const tantOk = Number.isFinite(e.tant) && e.tant >= 0 && e.tant <= P.ttot;
   const q = tantOk ? e.tant / P.ttot : 0;
   const occ = e.st === 'occ', aut = e.st === 'aut';
@@ -384,7 +386,7 @@ function calc(e) {
   const totC = mprT + poldT, racC = m * (1 + P.fee) - totC;
   return {
     m, dur, q, tantOk, occ, aut, ctot, hon: m * P.fee, ht, plafT, base, mprT, poldT, ampr, apold, cat,
-    aprime, a92, aides, rac, elig, fin, cash, mens, ann: mens * 12, mens10: fin / 120, mens15: fin / 180,
+    aprime, a92, aides, rac, elig, fin, cash, mens, ann: mens * 12, mens10: fin / 120, mens15: fin / 180, mens20: fin / 240,
     garT: fin / 1000 * P.garc * dur / 10, totC, racC, rac1: racC / P.ttot, travQ: trav, honQ: m * P.fee * q
   };
 }
@@ -465,7 +467,7 @@ function read() {
   [['tant', tantBad], ['np', npBad], ['m', mBad]].forEach(([k, b]) => { $('e-' + k).hidden = !b; $(k).setAttribute('aria-invalid', b); });
   return {
     m: mBad || !Number.isFinite(m) ? 0 : m,
-    dur: $('dur10').checked ? 10 : 15,
+    dur: $('dur10').checked ? 10 : $('dur20').checked ? 20 : 15,
     tant: tantBad ? NaN : tant,
     st: (document.querySelector('input[name=st]:checked') || {}).value || 'bail',
     rfr: num($('rfr').value),
@@ -504,9 +506,9 @@ function render() {
   setT('o-mens', eur2(r.mens));
   setT('o-ptz', r.aut ? "L'éco-prêt est réservé aux résidences principales : votre reste à charge se paie comptant ou par un autre prêt."
     : 'Soit ' + eur2(r.ann) + ' par an. Montant financé : ' + eur(r.fin) + '. Garantie estimée : ' + eur(r.garT) + '.' + (r.cash > 0.5 ? ' À payer comptant : ' + eur(r.cash) + '.' : ''));
-  setT('v10', eur2(r.mens10)); setT('v15', eur2(r.mens15));
-  $('c10').style.width = r.fin > 0 ? '100%' : '0'; $('c15').style.width = r.fin > 0 ? (10 / 15 * 100) + '%' : '0';
-  $('r10').classList.toggle('on', r.dur === 10); $('r15').classList.toggle('on', r.dur === 15);
+  setT('v10', eur2(r.mens10)); setT('v15', eur2(r.mens15)); setT('v20', eur2(r.mens20));
+  $('c10').style.width = r.fin > 0 ? '100%' : '0'; $('c15').style.width = r.fin > 0 ? (10 / 15 * 100) + '%' : '0'; $('c20').style.width = r.fin > 0 ? '50%' : '0';
+  $('r10').classList.toggle('on', r.dur === 10); $('r15').classList.toggle('on', r.dur === 15); $('r20').classList.toggle('on', r.dur === 20);
   setT('o-elig', ready ? (r.elig === 'Éligible' ? 'Éligible à l’éco-prêt à taux zéro.' : r.elig + '.') : '');
   $('o-elig').classList.toggle('no', r.aut);
   setT('st-rac', ready ? eur(r.rac) : '–'); setT('st-m', eur2(r.mens));
