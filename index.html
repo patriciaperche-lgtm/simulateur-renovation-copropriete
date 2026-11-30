@@ -8,7 +8,7 @@
 <style>
 /* VOICE   outil d'argent entre voisins : posé, exact, rassurant
    IDEA    l'appel de fonds du syndic, redessiné : votre lot, votre quote-part, vos lignes
-   PICTURE l'immeuble (8 fenêtres, 8 logements) qui se remplit d'aides depuis le sol
+   PICTURE l'immeuble (10 fenêtres, 10 logements) qui se remplit d'aides depuis le sol
    COLOUR  crème #F0EFEB, ardoise #4A6275 dominant, sauge #9FC7AA = cases à remplir et aides, sable #D6CE95 = aides individuelles
    TYPE    Georgia pour titres et textes, Arial pour libellés, champs et montants
    LAYOUT  ordinateur : saisie à gauche, votre part en direct à droite ; téléphone : titre, part, saisie, barre fixe */
@@ -95,7 +95,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 .facade{position:relative;flex:1;display:flex;flex-direction:column;background:var(--bg);border:3px solid var(--roof);border-top:0;overflow:hidden}
 .lay{flex:0 1 0;transition:flex-grow .6s ease}
 .l-rac{background:var(--rac)}.l-ind{background:var(--sand)}.l-col{background:var(--sage)}
-.wins{position:absolute;inset:12px 14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.2fr);gap:10px 18%;pointer-events:none}
+.wins{position:absolute;inset:12px 14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr)) minmax(0,1.2fr);gap:8px 18%;pointer-events:none}
 .wins i{background:rgba(240,239,235,.38);border:2px solid rgba(240,239,235,.8);border-radius:3px 3px 0 0}
 .wins .door{grid-column:1/3;justify-self:center;width:30%;background:rgba(30,42,51,.38);border-bottom:0}
 .bld.empty .wins i{border-color:var(--line)}
@@ -206,9 +206,9 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <div class="cards">
 <input type="radio" name="st" id="st-occ" value="occ"><label for="st-occ"><b>Occupant</b><span>Vous habitez le logement</span></label>
 <input type="radio" name="st" id="st-bail" value="bail" checked><label for="st-bail"><b>Bailleur</b><span>Vous le louez en résidence principale</span></label>
-<input type="radio" name="st" id="st-aut" value="aut"><label for="st-aut"><b>Autre</b><span>Résidence secondaire ou logement vacant</span></label>
+<input type="radio" name="st" id="st-aut" value="aut"><label for="st-aut"><b>Autre</b><span>Résidence secondaire, logement vacant, société soumise à l'IS ou Mairie</span></label>
 </div>
-<p class="help">Sélectionnez votre statut&nbsp;: occupant, bailleur ou autre. Les aides individuelles sont réservées aux propriétaires occupants, l'éco-prêt aux résidences principales.</p>
+<p class="help">Sélectionnez votre statut&nbsp;: occupant, bailleur ou autre. Les aides individuelles sont réservées aux propriétaires occupants. L'éco-prêt est réservé aux résidences principales des particuliers et des SCI non soumises à l'IS&nbsp;: une société soumise à l'IS ou la Mairie choisit «&nbsp;Autre&nbsp;».</p>
 </fieldset>
 <p class="cat" id="occ-no">Le revenu fiscal de référence et le nombre de personnes ne sont demandés qu'aux propriétaires occupants&nbsp;: en tant que bailleur ou pour un autre statut, vous n'avez rien à renseigner ici.</p>
 <div id="occ-block">
@@ -244,7 +244,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <div class="bld" id="bld" aria-hidden="true">
 <i class="chim"></i><div class="roof"></div>
 <div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-ind" id="b-ind"></div><div class="lay l-col" id="b-col"></div>
-<div class="wins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="door"></i></div></div>
+<div class="wins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="door"></i></div></div>
 <div class="ground"></div>
 </div>
 <ul class="legend">
@@ -342,7 +342,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <script>
 /* Moteur de calcul : mêmes règles que le Google Sheet « Mon reste à charge » (novembre 2026). */
 const P = {
-  fee: 0.07, nlog: 8, ttot: 786, tva: 0.055, plaf: 25000, rate: 0.40, poldF: 19000, cap: 0.75,
+  fee: 0.07, nlog: 10, ttot: 786, tva: 0.055, plaf: 25000, rate: 0.40, poldF: 19000, cap: 0.75,
   ptm: 3000, pm: 1500, d92t: 0.15, d92p: 7000, d92b: 1000, d92min: 500, ezg: 50000, garc: 31.2,
   ceil: { TM: [24031, 35270, 42357, 49455, 56580], M: [29253, 42933, 51564, 60208, 68877],
           I: [40851, 60051, 71846, 84562, 96817] },
@@ -379,7 +379,7 @@ function calc(e) {
   const aides = Math.min(ampr + apold + aprime + a92, ctot);
   const rac = Math.max(0, ctot - aides);
   const elig = rac <= 0 ? 'Aucun reste à charge'
-    : aut ? 'Non éligible : le logement doit être une résidence principale' : 'Éligible';
+    : aut ? 'Non éligible : réservé aux résidences principales des particuliers et des SCI non soumises à l\u2019IS' : 'Éligible';
   const fin = aut ? 0 : Math.min(rac, P.ezg);
   const cash = rac - fin;
   const mens = fin > 0 ? fin / (12 * dur) : 0;
@@ -439,7 +439,7 @@ const AIDES = [
 const FIN = [
   ["Éco-PTZ collectif Rénovation Globale", "Éligible : le gain dépasse 35 %, d'où un plafond de 50 000 € par logement et une durée de 20 ans au plus.",
    "Prêt collectif à adhésion individuelle souscrit par le syndicat ; chaque participant rembourse depuis son compte",
-   ["Taux 0 % (garantie : environ 31,20 € pour 1 000 € empruntés sur 10 ans)", "Finance le reste à charge", "Résidences principales, occupées ou louées, sans condition de ressources", "Être à jour de ses charges", "Durée unique pour tous les participants, votée en AG : 20 ans au maximum", "Remboursement mensuel ou trimestriel", "Offres de prêt émises jusqu'au 31/12/2027"]],
+   ["Taux 0 % (garantie : environ 31,20 € pour 1 000 € empruntés sur 10 ans)", "Finance le reste à charge", "Résidences principales, occupées ou louées, sans condition de ressources", "Réservé aux particuliers et aux SCI non soumises à l'IS : une société soumise à l'IS et la Mairie ne peuvent pas en bénéficier", "Être à jour de ses charges", "Durée unique pour tous les participants, votée en AG : 20 ans au maximum", "Remboursement mensuel ou trimestriel", "Offres de prêt émises jusqu'au 31/12/2027"]],
   ["Préfinancement bancaire des aides", "Mobilisable : avance des subventions collectives (MaPrimeRénov' Copropriété, POLD) pendant le chantier.",
    "Banques partenaires ; prêt souscrit par le syndicat",
    ["Jusqu'à 36 mois", "Seuls les intérêts sont à payer jusqu'au versement des aides", "Ne couvre pas les aides individuelles"]],
@@ -504,7 +504,7 @@ function render() {
     : 'Prime ' + eur(r.aprime) + ', Département ' + eur(r.a92));
   setT('o-dur', r.dur + ' ans');
   setT('o-mens', eur2(r.mens));
-  setT('o-ptz', r.aut ? "L'éco-prêt est réservé aux résidences principales : votre reste à charge se paie comptant ou par un autre prêt."
+  setT('o-ptz', r.aut ? "L'éco-prêt est réservé aux résidences principales appartenant à des particuliers ou à des SCI non soumises à l'IS. Une société soumise à l'IS et la Mairie ne peuvent donc pas en bénéficier : le reste à charge se paie comptant ou par un autre prêt."
     : 'Soit ' + eur2(r.ann) + ' par an. Montant financé : ' + eur(r.fin) + '. Garantie estimée : ' + eur(r.garT) + '.' + (r.cash > 0.5 ? ' À payer comptant : ' + eur(r.cash) + '.' : ''));
   setT('v10', eur2(r.mens10)); setT('v15', eur2(r.mens15)); setT('v20', eur2(r.mens20));
   $('c10').style.width = r.fin > 0 ? '100%' : '0'; $('c15').style.width = r.fin > 0 ? (10 / 15 * 100) + '%' : '0'; $('c20').style.width = r.fin > 0 ? '50%' : '0';
@@ -530,7 +530,7 @@ function render() {
   ];
   $('t-calc').tBodies[0].innerHTML = rows.map(x => '<tr' + (x[3] ? ' class="' + x[3] + '"' : '') + '><td>' + esc(x[0]) + '</td><td class="r">' + esc(x[1]) + '</td><td class="r">' + esc(r.tantOk ? x[2] : '') + '</td></tr>').join('');
   const B = t => '<b>' + nb(t) + '</b>';
-  $('d-mpr').innerHTML = nb('40 % (30 % + 10 % de bonus passoire) du montant HT des travaux, pris en compte dans la limite de 25 000 € HT par logement, soit ' + eur(r.plafT) + ' HT pour 8 logements : ' + eur(r.mprT) + ' pour la copropriété, dont ') + B(eur(r.ampr) + ' pour vous') + '.';
+  $('d-mpr').innerHTML = nb('40 % (30 % + 10 % de bonus passoire) du montant HT des travaux, pris en compte dans la limite de 25 000 € HT par logement, soit ' + eur(r.plafT) + ' HT pour ' + P.nlog + ' logements : ' + eur(r.mprT) + ' pour la copropriété, dont ') + B(eur(r.ampr) + ' pour vous') + '.';
   $('d-prime').innerHTML = nb('1 500 € (modestes) ou 3 000 € (très modestes). ') + B('Pour vous : ' + (r.occ ? eur(r.aprime) : '0 €')) + nb(r.occ ? ' (catégorie : ' + r.cat.toLowerCase() + ').' : ' (prime réservée aux propriétaires occupants).');
   $('d-pold').innerHTML = nb('Forfait de 15 000 € (rénovation globale) + bonus sortie de passoire de 4 000 €, dans la limite de 75 % du coût TTC toutes aides confondues : ' + eur(r.poldT) + ' pour la copropriété, dont ') + B(eur(r.apold) + ' pour vous') + nb('. Autres bonus possibles de 4 000 € chacun (biosourcés, énergies renouvelables, qualité architecturale), non comptés.');
   $('d-92').innerHTML = nb('Aide socle de 15 % à 60 % des travaux selon les revenus (15 % retenu par prudence), sur 7 000 € HT au maximum, + bonus de 1 000 € : ') + B(eur(r.a92) + ' pour vous') + nb(r.occ ? '.' : ' (réservée aux propriétaires occupants).');
