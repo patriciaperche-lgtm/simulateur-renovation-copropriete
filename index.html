@@ -139,8 +139,13 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .wordy td:first-child{font-weight:700;font-family:var(--serif);font-size:16px}
 .wordy ul{margin:0;padding-left:18px}
 .wordy li{margin:2px 0}
-.wordy td.dyn{background:var(--tint)}
-.wordy td.dyn b{white-space:nowrap}
+.wordy td.dyn{background:#D6CE95;color:#1E2A33}
+.wordy td.dyn b{white-space:nowrap;color:#1E2A33}
+.wordy th:last-child{background:#D6CE95;color:#1E2A33;border-bottom-color:#8C8350}
+.stack td.dyn::before{color:#3E4A52}
+.by{margin:14px 0 0;font:700 15px/1.4 var(--sans);color:var(--sand)}
+.steps{margin:16px 0 0;padding-left:24px;max-width:80ch}
+.steps li{margin:10px 0;padding-left:4px}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
 .plaf th,.plaf td{text-align:right}
 .plaf th:first-child,.plaf td:first-child{text-align:left}
@@ -158,7 +163,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .foot ul{margin:12px 0 0;padding-left:18px;font:14px/1.55 var(--sans)}
 .foot p{margin:12px 0 0;font:14px/1.55 var(--sans)}
 @media (max-width:860px){.half,.foot .g{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){.sim .grid{grid-template-columns:minmax(0,1fr)}.tab{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font:700 13px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}.stack td:first-child::before{display:none}.wordy td.dyn{padding:8px 10px;border-radius:8px}}
+@media (max-width:700px){.sim .grid{grid-template-columns:minmax(0,1fr)}.tab{font-size:14px}.stack,.stack tbody{display:block;width:100%}.stack colgroup,.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font:700 13px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}.stack td:first-child::before{display:none}.wordy td.dyn{padding:8px 10px;border-radius:8px}}
 @media (max-width:420px){.seg{gap:5px}.seg label{position:relative;padding:8px 2px;font-size:14px}.seg input:checked+label::before{content:"\2713";position:absolute;top:2px;left:5px;font-size:11px}}
 @media (max-width:380px){.seg label{font-size:13px}}
 @media (max-width:340px){.seg label{font-size:12px;padding:8px 0}}
@@ -173,10 +178,11 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <h1>Simulateur du reste à charge</h1>
 <p class="lead">Rénovation énergétique de la copropriété. Scénario retenu en deux étapes&nbsp;: gain de 41&nbsp;% puis 43&nbsp;%, étiquette F avant travaux, D après si la façade en briquettes est autorisée.</p>
 <p class="disc">Simulation indicative, sans valeur contractuelle. Règles des aides vérifiées en novembre 2026. Mise à jour le 1<sup>er</sup>&nbsp;décembre 2026.</p>
+<p class="by">Simulateur réalisé par Patricia Perche pour les copropriétaires de l'immeuble.</p>
 </div>
 </header>
 <nav class="nav" aria-label="Sections de la page"><div class="wrap">
-<a href="#simulateur">Simulateur</a><a href="#calcul">Calcul détaillé</a><a href="#aides">Aides</a><a href="#financement">Financement</a><a href="#plafonds">Plafonds de revenus</a><a href="#questions">Questions</a>
+<a href="#simulateur">Simulateur</a><a href="#calcul">Calcul détaillé</a><a href="#aides">Aides</a><a href="#financement">Financement</a><a href="#plafonds">Plafonds de revenus</a><a href="#questions">Questions</a><a href="#methode">Méthode</a>
 </div></nav>
 <main>
 <section class="band sim" id="simulateur">
@@ -302,7 +308,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <section class="band" id="aides">
 <div class="wrap">
 <h2>Les aides de votre scénario</h2>
-<p class="intro">La dernière colonne suit vos saisies dans le simulateur.</p>
+<p class="intro">La dernière colonne, en jaune, se calcule à partir des informations que vous avez renseignées dans le simulateur.</p>
 <div class="scroll"><table class="tab wordy stack" id="t-aides"><colgroup><col style="width:14%"><col style="width:27%"><col style="width:17%"><col style="width:24%"><col style="width:18%"></colgroup><thead><tr><th>Subvention / Dispositif</th><th>Application exacte au scénario retenu (41&nbsp;% / 43&nbsp;% de gain)</th><th>Cadre / Organisme</th><th>Conditions d'éligibilité</th><th>Taux &amp; Montant retenu pour votre scénario</th></tr></thead><tbody></tbody></table></div>
 <p class="note">Non retenus dans le calcul&nbsp;: bonus «&nbsp;copropriété fragile&nbsp;» (+20 points, impayés d'au moins 8&nbsp;% du budget ou quartier NPNRU)&nbsp;; aides sur les honoraires (l'Anah finance 50&nbsp;% d'une mission d'AMO, jusqu'à 1&nbsp;000&nbsp;€ HT par logement, et la Métropole du Grand Paris jusqu'à 10&nbsp;000&nbsp;€ de maîtrise d'œuvre de conception)&nbsp;: à vérifier sur le contrat du cabinet AMO.</p>
 </div>
@@ -337,6 +343,19 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 </div>
 </div>
 </section>
+
+<section class="band alt" id="methode">
+<div class="wrap">
+<h2>Méthode</h2>
+<p class="intro">Comment j'ai construit ce simulateur&nbsp;:</p>
+<ol class="steps">
+<li>J'ai recensé toutes les aides de la présentation du 18&nbsp;novembre 2026, où le scénario a été validé.</li>
+<li>J'ai interviewé les chefs de projet AMO (assistance à maîtrise d'ouvrage) et MO (maîtrise d'œuvre) du cabinet qui accompagne la copropriété.</li>
+<li>J'ai vérifié chaque règle dans les textes officiels, listés dans les sources en bas de page, en novembre 2026.</li>
+<li>J'ai contrôlé les calculs sur plusieurs cas types&nbsp;: bailleur, occupant de chaque catégorie de revenus, façade autorisée ou refusée.</li>
+</ol>
+</div>
+</section>
 </main>
 <footer class="band foot">
 <div class="wrap g">
@@ -348,6 +367,8 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <li><a href="https://www.economie.gouv.fr/particuliers/faire-des-economies-denergie/maprimerenov-copropriete-tout-savoir-sur-laide-la-renovation-des-parties-communes">economie.gouv.fr&nbsp;: MaPrimeRénov' Copropriété</a></li>
 <li><a href="https://www.parisouestladefense.fr/app/uploads/2026/10/Reglement-Ma-RenovPOLD-2026.pdf">Règlement Ma Rénov' Paris Ouest La Défense, septembre 2026</a></li>
 <li><a href="https://www.hauts-de-seine.fr/fileadmin/user_upload/Espace_presse/Communiques_et_dossiers_presse/Urbanisme_et_logement/CP_HabitatPrive.pdf">Département des Hauts-de-Seine&nbsp;: aide à l'habitat privé</a></li>
+<li><a href="https://www.anah.gouv.fr/document/ca111224-deliberation-2024-45-mpr-coproprietepdf">Anah&nbsp;: délibération 2024-45, MaPrimeRénov' Copropriété</a></li>
+<li><a href="https://www.ecologie.gouv.fr/coup-pouce-renovation-performante-batiment-residentiel-collectif">Ministère de la Transition écologique&nbsp;: Coup de pouce rénovation performante de bâtiment résidentiel collectif (CEE)</a></li>
 <li><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F38064">Service-public.fr&nbsp;: éco-prêt à taux zéro copropriétés</a></li>
 <li><a href="https://www.ecologie.gouv.fr/politiques-publiques/eco-pret-taux-zero-eco-ptz">Ministère de la Transition écologique&nbsp;: éco-PTZ</a></li>
 <li><a href="https://www.anil.org/votre-besoin/renover/contribution-du-locataire-au-partage-des-economies-de-charges/">ANIL&nbsp;: contribution du locataire au partage des économies de charges</a></li>
@@ -356,7 +377,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <div>
 <h2>À savoir</h2>
 <p>Simulation indicative, sans valeur contractuelle. Règles des aides vérifiées en novembre 2026. Mise à jour le 1<sup>er</sup>&nbsp;décembre 2026.</p>
-<p>Page préparée pour les copropriétaires de l'immeuble. Pour toute question sur le projet, adressez-vous au conseil syndical ou au cabinet AMO.</p>
+<p>Simulateur réalisé par Patricia Perche pour les copropriétaires de l'immeuble. Pour toute question sur le projet, adressez-vous au conseil syndical ou au cabinet AMO.</p>
 </div>
 </div>
 </footer>
