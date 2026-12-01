@@ -8,7 +8,7 @@
 <style>
 /* VOICE   outil d'argent entre voisins : posé, exact, rassurant
    IDEA    l'appel de fonds du syndic, redessiné : votre lot, votre quote-part, vos lignes
-   PICTURE l'immeuble (8 fenêtres pour 8 logements, 2 locaux au rez-de-chaussée) qui se remplit d'aides depuis le sol
+   PICTURE l'immeuble, d'après le croquis : toit plat et deux cheminées, 3 colonnes de fenêtres, au rez-de-chaussée le commerce (gauche), l'entrée avec perron et le local (droite) qui se remplit d'aides depuis le sol
    COLOUR  crème #F0EFEB, ardoise #4A6275 dominant, sauge #9FC7AA = cases à remplir et aides, sable #D6CE95 = aides individuelles
    TYPE    Georgia pour titres et textes, Arial pour libellés, champs et montants
    LAYOUT  ordinateur : saisie à gauche, votre part en direct à droite ; téléphone : titre, part, saisie, barre fixe */
@@ -94,18 +94,23 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .sub{margin:10px 0 0;font-size:16px;line-height:1.45}
 .pic{display:grid;grid-template-columns:minmax(104px,38%) minmax(0,1fr);grid-template-areas:"b l" "b p";gap:18px 24px;align-items:start;margin:26px 0 0}
 .bld{grid-area:b;align-self:stretch;position:relative;display:flex;flex-direction:column;min-height:230px;margin-top:14px}
-.chim{position:absolute;top:-14px;right:22%;width:14px;height:22px;background:var(--roof)}
-.roof{height:30px;margin:0 -8px;background:var(--roof);clip-path:polygon(0 100%,11% 0,89% 0,100% 100%)}
+.chim{position:absolute;top:-17px;width:15px;height:21px;background:var(--roof);border-radius:2px 2px 0 0}
+.chim::before{content:"";position:absolute;top:0;left:-3px;right:-3px;height:5px;background:var(--roof);border-radius:2px}
+.chim.c1{left:16%}.chim.c2{right:12%;top:-14px;height:18px}
+.roof{height:11px;margin:0 -7px;background:var(--roof);border-radius:3px 3px 0 0}
 .facade{position:relative;flex:1;display:flex;flex-direction:column;background:var(--bg);border:3px solid var(--roof);border-top:0;overflow:hidden}
 .lay{flex:0 1 0;transition:flex-grow .6s ease}
 .l-rac{background:var(--rac)}.l-ind{background:var(--sand)}.l-col{background:var(--sage)}
-.wins{position:absolute;inset:12px 14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:10px 18%;pointer-events:none}
-.wins i{background:rgba(240,239,235,.38);border:2px solid rgba(240,239,235,.8);border-radius:3px 3px 0 0}
-.wins .rdc{grid-column:1/3;display:flex;align-items:flex-end;gap:7%}
-.wins .shop{flex:1;height:70%;border-radius:2px;border-top:6px solid var(--sand)}
-.wins .door{flex:0 0 20%;height:100%;background:rgba(30,42,51,.38);border-bottom:0}
-.bld.empty .wins i{border-color:var(--line)}
+.wins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wins *{vector-effect:non-scaling-stroke;stroke-width:2;stroke-linejoin:round}
+.wins .w{fill:rgba(240,239,235,.38);stroke:rgba(240,239,235,.85)}
+.wins .m{fill:none;stroke:rgba(240,239,235,.85)}
+.wins .d{fill:rgba(30,42,51,.4);stroke:rgba(240,239,235,.85)}
+.wins .aw{fill:var(--sand);stroke:none}
+.bld.empty .wins .w,.bld.empty .wins .m,.bld.empty .wins .d{stroke:var(--line)}
 .ground{height:8px;margin:0 -12px;background:var(--roof);border-radius:0 0 4px 4px}
+.stoop{position:absolute;bottom:-15px;left:49.5%;width:34%;height:15px;transform:translateX(-50%);background:linear-gradient(var(--roof) 0 44%,var(--bg) 44% 54%,var(--roof) 54%);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.bld{margin-bottom:15px}
 .legend{grid-area:l;list-style:none;margin:0;padding:0;display:grid;gap:14px;font:15px/1.35 var(--sans)}
 .legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:1px 10px;align-items:center}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;align-self:center}
@@ -146,6 +151,31 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .stack td.dyn::before{color:#3E4A52}
 .by{margin:14px 0 0;font:700 15px/1.4 var(--sans);color:var(--sand)}
 .steps{margin:16px 0 0;padding-left:24px;max-width:80ch}
+.phases{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.phases li{border-top:6px solid var(--line);padding-top:10px;font:14px/1.35 var(--sans);color:var(--muted)}
+.phases li b{display:block;color:var(--ink);font-size:15px}
+.phases li.done{border-top-color:var(--sage)}.phases li.now{border-top-color:#D6CE95}
+.phases li em{font-style:normal;font-weight:700;color:var(--ink)}
+.plan{margin:6px 0 0;max-width:920px}
+.plan h3{font:700 21px/1.25 var(--serif);margin:30px 0 8px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.plan h3 span{font:14px/1.3 var(--sans);color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);gap:2px 18px;padding:11px 0 11px 30px}
+.tl li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl li:first-child::before{top:18px}.tl li:last-child::before{bottom:calc(100% - 18px)}
+.tl li::after{content:"";position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--surf);border:2px solid var(--slate)}
+.tl li.done::after{background:var(--sage);border-color:var(--sage-ink)}
+.tl li.now::after{background:#D6CE95;border-color:#8C8350;box-shadow:0 0 0 5px rgba(214,206,149,.5)}
+.tl .dt{font:700 14px/1.45 var(--sans);color:var(--slate-ink)}
+.tl .tag{display:inline-block;margin:2px 0 0;padding:1px 8px;border-radius:99px;font:700 11.5px/1.6 var(--sans);white-space:nowrap}
+.tl .tag.ok{background:var(--sage-bg);color:var(--sage-ink)}.tl .tag.cur,.tl .tag.key{background:#D6CE95;color:#1E2A33}
+.tl .tt{margin:0;font:16px/1.4 var(--serif)}
+.tl li.key .tt{font-weight:700}
+.tl li.done .tt{color:var(--muted)}
+.tl .who{margin:2px 0 0;font:13px/1.4 var(--sans);color:var(--muted)}
+.plan .after{margin:22px 0 0;padding:14px 18px;border-left:4px solid var(--line);font:15px/1.5 var(--sans);color:var(--muted)}
+@media (max-width:700px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tl li{grid-template-columns:minmax(0,1fr)}}
 .steps li{margin:10px 0;padding-left:4px}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
 .plaf th,.plaf td{text-align:right}
@@ -183,7 +213,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 </div>
 </header>
 <nav class="nav" aria-label="Sections de la page"><div class="wrap">
-<a href="#simulateur">Simulateur</a><a href="#calcul">Calcul détaillé</a><a href="#aides">Aides</a><a href="#financement">Financement</a><a href="#plafonds">Plafonds de revenus</a><a href="#questions">Questions</a><a href="#methode">Méthode</a>
+<a href="#simulateur">Simulateur</a><a href="#calcul">Calcul détaillé</a><a href="#aides">Aides</a><a href="#financement">Financement</a><a href="#planning">Planning</a><a href="#plafonds">Plafonds de revenus</a><a href="#questions">Questions</a><a href="#methode">Méthode</a>
 </div></nav>
 <main>
 <section class="band sim" id="simulateur">
@@ -267,10 +297,10 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <p class="sub" id="o-sub"></p>
 <div class="pic">
 <div class="bld" id="bld" aria-hidden="true">
-<i class="chim"></i><div class="roof"></div>
+<i class="chim c1"></i><i class="chim c2"></i><div class="roof"></div>
 <div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-ind" id="b-ind"></div><div class="lay l-col" id="b-col"></div>
-<div class="wins"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div class="rdc"><i class="shop"></i><i class="door"></i><i class="shop"></i></div></div></div>
-<div class="ground"></div>
+<svg class="wins" viewBox="0 0 100 160" preserveAspectRatio="none" focusable="false"><path class="w" d="M10 30V15A10.5 7 0 0 1 31 15V30Z"/><path class="w" d="M38 30V15A10.5 7 0 0 1 59 15V30Z"/><rect class="w" x="66" y="12" width="25" height="15"/><rect class="w" x="10" y="37" width="21" height="21"/><rect class="w" x="38" y="37" width="21" height="21"/><rect class="w" x="66" y="40" width="25" height="16"/><rect class="w" x="10" y="65" width="21" height="21"/><rect class="w" x="38" y="65" width="21" height="21"/><rect class="w" x="66" y="68" width="25" height="16"/><path class="m" d="M66 72H91"/><rect class="w" x="10" y="93" width="21" height="21"/><path class="m" d="M10 103H31"/><rect class="w" x="38" y="93" width="21" height="21"/><path class="m" d="M48.5 93V114M38 101H59"/><rect class="w" x="66" y="96" width="25" height="16"/><path class="m" d="M66 105H91"/><rect class="aw" x="9" y="124" width="23" height="3"/><rect class="w" x="10" y="128" width="21" height="17"/><rect class="d" x="39.5" y="122" width="19" height="40"/><rect class="aw" x="66" y="119" width="26" height="3"/><rect class="w" x="67" y="123" width="24" height="39"/><path class="m" d="M79 123V162"/></svg></div>
+<div class="ground"></div><i class="stoop"></i>
 </div>
 <ul class="legend">
 <li><i class="sw rac"></i><span>Votre reste à charge</span><b id="g-rac"></b></li>
@@ -323,7 +353,16 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 </div>
 </section>
 
-<section class="band" id="plafonds">
+<section class="band" id="planning">
+<div class="wrap">
+<h2>Le planning du projet</h2>
+<p class="intro">Les grandes étapes jusqu'au choix des entreprises, d'après le planning du cabinet AMO. Le maître d'ouvrage est la copropriété (le syndicat des copropriétaires)&nbsp;; le maître d'œuvre conçoit le projet et suit les travaux.</p>
+<ol class="phases" id="phases"></ol>
+<div class="plan" id="plan"></div>
+</div>
+</section>
+
+<section class="band alt" id="plafonds">
 <div class="wrap half">
 <div>
 <h2>Plafonds de revenus en Île-de-France</h2>
@@ -345,7 +384,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 </div>
 </section>
 
-<section class="band alt" id="methode">
+<section class="band" id="methode">
 <div class="wrap">
 <h2>Méthode</h2>
 <p class="intro">Comment j'ai construit ce simulateur&nbsp;:</p>
@@ -498,6 +537,43 @@ const li = a => '<ul>' + a.map(x => '<li>' + nb(x) + '</li>').join('') + '</ul>'
 $('t-aides').tBodies[0].innerHTML = AIDES.map(r => '<tr><td data-l="' + esc(H1[0]) + '">' + nb(r[0]) + '</td><td data-l="' + esc(H1[1]) + '">' + nb(r[1]) +
   '</td><td data-l="' + esc(H1[2]) + '">' + nb(r[2]) + '</td><td data-l="' + esc(H1[3]) + '">' + li(r[3]) + '</td><td class="dyn" data-l="' + esc(H1[4]) + '"' +
   (r[4] ? ' id="' + r[4] + '">' : '>' + nb(r[5])) + '</td></tr>').join('');
+const PHASES = [
+  ['diag', 'Diagnostic', 'Juillet – septembre 2026'],
+  ['aps', 'Avant-projet sommaire (APS)', 'Novembre – décembre 2026'],
+  ['apd', 'Avant-projet définitif (APD)', 'Janvier – février 2027'],
+  ['dce', 'Consultation des entreprises (DCE)', 'Février – juin 2027']
+];
+const MOA = "Maître d'ouvrage", MOE = "Maître d'œuvre", BOTH = "Maître d'ouvrage et maître d'œuvre";
+const PLAN = [
+  ['diag', '2026-07', 'Juillet 2026', 'Réunion préparatoire (assemblée générale)', BOTH],
+  ['diag', '2026-09', 'Septembre 2026', "Visites pour le diagnostic, l'étude thermique et les plans (diagnostic, esquisse)", MOE],
+  ['aps', '2026-11', 'Novembre 2026', "Présentation de l'étude thermique", BOTH],
+  ['aps', '2026-11', '18 novembre 2026', "Choix du scénario, programmation du repérage amiante et d'un échange avec le futur bureau de contrôle", MOA, 1],
+  ['aps', '2026-12', 'Décembre 2026', 'Élaboration des vues architecturales', "Maître d'œuvre, architecte"],
+  ['apd', '2027-01', 'Janvier 2027', "Échange avec le service d'urbanisme et adaptation de l'avant-projet après le retour de la Mairie", MOE],
+  ['apd', '2027-01', 'Janvier 2027', "Repérage de l'amiante avant travaux (RAAT)", MOE],
+  ['apd', '2027-02', 'Février 2027', "Rédaction du cahier des charges et lancement de l'appel d'offres", BOTH],
+  ['dce', '2027-02', 'Fin février 2027', 'Consultation des entreprises', MOE],
+  ['dce', '2027-04', 'Avril 2027', 'Analyse des offres', MOE],
+  ['dce', '2027-04', 'Mi-avril 2027', "Réunion d'analyse des offres avec le conseil syndical", BOTH],
+  ['dce', '2027-04', 'Mi-avril 2027', 'Correction des offres par les entreprises', MOE],
+  ['dce', '2027-04', 'Fin avril 2027', 'Présentation des offres finales', BOTH, 1],
+  ['dce', '2027-05', 'Mai 2027', "Réunion d'information des copropriétaires (après envoi des convocations)", "Maître d'œuvre, AMO et copropriété"],
+  ['dce', '2027-06', 'Fin juin 2027', 'Choix des entreprises en assemblée générale extraordinaire', MOA, 1]
+];
+(function renderPlan() {
+  const t = new Date(), cur = t.getFullYear() * 12 + t.getMonth();
+  const st = m => { const [y, mo] = m.split('-').map(Number), v = y * 12 + mo - 1; return v < cur ? 'done' : v === cur ? 'now' : 'next'; };
+  const items = PLAN.map(r => ({ ph: r[0], m: r[1], d: r[2], t: r[3], who: r[4], key: !!r[5], s: st(r[1]) }));
+  const phState = id => { const ss = items.filter(x => x.ph === id).map(x => x.s); return ss.every(x => x === 'done') ? 'done' : ss.every(x => x === 'next') ? 'next' : 'now'; };
+  const lab = { done: 'Terminé', now: 'En cours', next: 'À venir' };
+  $('phases').innerHTML = PHASES.map(p => { const s = phState(p[0]); return '<li class="' + s + '"><b>' + nb(p[1]) + '</b>' + nb(p[2]) + '<br><em>' + lab[s] + '</em></li>'; }).join('');
+  $('plan').innerHTML = PHASES.map(p => '<h3>' + nb(p[1]) + '<span>' + nb(p[2]) + '</span></h3><ol class="tl">' +
+    items.filter(x => x.ph === p[0]).map(x => '<li class="' + x.s + (x.key ? ' key' : '') + '"><div class="dt">' + nb(x.d) +
+      (x.s === 'done' ? '<br><span class="tag ok">✓ Fait</span>' : x.s === 'now' ? '<br><span class="tag cur">En cours</span>' : x.key ? '<br><span class="tag key">Étape clé</span>' : '') +
+      '</div><div><p class="tt">' + nb(x.t) + '</p><p class="who">' + nb(x.who) + '</p></div></li>').join('') + '</ol>').join('') +
+    '<p class="after">Ensuite'+' '+": dépôt des demandes d'aides, puis démarrage des travaux.</p>";
+})();
 $('t-fin').tBodies[0].innerHTML = FIN.map(r => '<tr><td data-l="' + esc(H2[0]) + '">' + nb(r[0]) + '</td><td data-l="' + esc(H2[1]) + '">' + nb(r[1]) +
   '</td><td data-l="' + esc(H2[2]) + '">' + nb(r[2]) + '</td><td data-l="' + esc(H2[3]) + '">' + li(r[3]) + '</td></tr>').join('');
 $('t-plaf').innerHTML = [1, 2, 3, 4, 5].map(n => '<tr><td>' + n + '</td><td>' + eur(plafond('TM', n)) + '</td><td>' + eur(plafond('M', n)) + '</td><td>' + eur(plafond('I', n)) + '</td></tr>').join('') +
