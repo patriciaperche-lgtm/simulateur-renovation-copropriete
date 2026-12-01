@@ -65,7 +65,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 .seg input:checked+label,.cards input:checked+label{background:var(--slate);border-color:var(--slate);color:#FFFFFF}
 .seg input:focus-visible+label,.cards input:focus-visible+label{outline:3px solid var(--slate-ink);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
-@media (min-width:1000px),(min-width:521px) and (max-width:700px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px),(min-width:521px) and (max-width:700px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .step{display:flex;gap:6px}
 .step button{flex:none;width:50px;min-height:50px;border-radius:10px;border:2px solid var(--sage);background:var(--surf);color:var(--ink);font:700 22px var(--sans);cursor:pointer}
 .step .inp{text-align:center}
@@ -165,7 +165,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <header class="top band">
 <div class="wrap">
 <h1>Simulateur du reste à charge</h1>
-<p class="lead">Rénovation énergétique de la copropriété. Scénario retenu en deux étapes&nbsp;: gain de 41&nbsp;% puis 43&nbsp;%, étiquette F avant travaux, D après.</p>
+<p class="lead">Rénovation énergétique de la copropriété. Scénario retenu en deux étapes&nbsp;: gain de 41&nbsp;% puis 43&nbsp;%, étiquette F avant travaux, D après si la façade en briquettes est autorisée.</p>
 </div>
 </header>
 <nav class="nav" aria-label="Sections de la page"><div class="wrap">
@@ -176,7 +176,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <div class="wrap grid">
 <form class="panel" id="form" novalidate>
 <h2>Vos informations</h2>
-<p class="intro">C'est ici que vous renseignez vos informations&nbsp;: complétez les cases vertes ci-dessous. Il vous est demandé le coût prévisionnel des travaux, la durée de l'éco-prêt, vos tantièmes et votre statut&nbsp;; si vous êtes occupant, votre revenu fiscal de référence et le nombre de personnes du logement. Exemple pré-rempli&nbsp;: 62 tantièmes, bailleur.</p>
+<p class="intro">C'est ici que vous renseignez vos informations&nbsp;: complétez les cases vertes ci-dessous. Il vous est demandé le coût prévisionnel des travaux, l'autorisation ou non de la façade en briquettes, la durée de l'éco-prêt, vos tantièmes et votre statut&nbsp;; si vous êtes occupant, votre revenu fiscal de référence et le nombre de personnes du logement. Exemple pré-rempli&nbsp;: 62 tantièmes, bailleur.</p>
 <noscript><p class="err">Le simulateur a besoin de JavaScript pour calculer.</p></noscript>
 <fieldset class="grp"><legend>Le projet</legend>
 <div class="field">
@@ -186,6 +186,13 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 <p class="help">Faites glisser le curseur, ou saisissez le montant, pour modifier le coût prévisionnel des travaux de toute la copropriété, TVA à 5,5&nbsp;% comprise. N'ajoutez pas les honoraires du cabinet AMO&nbsp;: ils sont comptés automatiquement.</p>
 <p class="err" id="e-m" hidden>Indiquez un montant en euros, sans lettres.</p>
 </div>
+<fieldset class="field"><legend class="lab">Façade en briquettes</legend>
+<div class="cards c2">
+<input type="radio" name="fac" id="fac-oui" value="oui" checked><label for="fac-oui"><b>Autorisée</b><span>L'immeuble passe de F à D et sort de l'état de passoire</span></label>
+<input type="radio" name="fac" id="fac-non" value="non"><label for="fac-non"><b>Refusée</b><span>L'immeuble reste en F</span></label>
+</div>
+<p class="help">La rénovation de la façade en briquettes doit être autorisée par la Mairie et l'Architecte des Bâtiments de France. Choisissez «&nbsp;Autorisée&nbsp;»&nbsp;: l'immeuble sort de l'état de passoire, MaPrimeRénov' Copropriété passe à 40&nbsp;% (30&nbsp;% + 10&nbsp;% de bonus) et les bonus passoire de Ma Rénov' POLD et du Département s'ajoutent. Choisissez «&nbsp;Refusée&nbsp;»&nbsp;: l'immeuble reste en F, MaPrimeRénov' Copropriété reste à 30&nbsp;%, sans ces bonus. Tant que la réponse n'est pas connue, comparez les deux cas.</p>
+</fieldset>
 <fieldset class="field"><legend class="lab">Durée de l'éco-prêt à taux zéro</legend>
 <div class="seg">
 <input type="radio" name="dur" id="dur10" value="10"><label for="dur10">10 ans</label>
@@ -342,9 +349,9 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--slate)}
 </div>
 </footer>
 <script>
-/* Moteur de calcul : mêmes règles que le Google Sheet « Mon reste à charge » (novembre 2026). */
+/* Moteur de calcul du reste à charge (décembre 2026). fac = false : façade en briquettes refusée, l'immeuble reste en F (pas de bonus passoire). */
 const P = {
-  fee: 0.07, nlog: 8, ttot: 786, tva: 0.055, plaf: 25000, rate: 0.40, poldF: 19000, cap: 0.75,
+  fee: 0.07, nlog: 8, ttot: 786, tva: 0.055, plaf: 25000, rate: 0.30, rateB: 0.10, poldF: 15000, poldB: 4000, cap: 0.75,
   ptm: 3000, pm: 1500, d92t: 0.15, d92p: 7000, d92b: 1000, d92min: 500, ezg: 50000, garc: 31.2,
   ceil: { TM: [24031, 35270, 42357, 49455, 56580], M: [29253, 42933, 51564, 60208, 68877],
           I: [40851, 60051, 71846, 84562, 96817] },
@@ -369,13 +376,14 @@ function calc(e) {
   const occ = e.st === 'occ', aut = e.st === 'aut';
   const ctot = m * (1 + P.fee) * q;
   const ht = m / (1 + P.tva), plafT = P.plaf * P.nlog, base = Math.min(ht, plafT);
-  const mprT = base * P.rate;
-  const poldT = m <= 0 ? 0 : Math.max(0, Math.min(P.poldF, m * P.cap - mprT));
+  const pass = e.fac !== false, rate = P.rate + (pass ? P.rateB : 0);
+  const mprT = base * rate;
+  const poldT = m <= 0 ? 0 : Math.max(0, Math.min(P.poldF + (pass ? P.poldB : 0), m * P.cap - mprT));
   const ampr = mprT * q, apold = poldT * q;
   const cat = categorie(e.rfr, e.np);
   const aprime = occ && ctot > 0 ? (cat === 'Très modeste' ? P.ptm : cat === 'Modeste' ? P.pm : 0) : 0;
   const trav = m * q;
-  const brut92 = P.d92t * Math.min(trav / (1 + P.tva), P.d92p) + P.d92b;
+  const brut92 = P.d92t * Math.min(trav / (1 + P.tva), P.d92p) + (pass ? P.d92b : 0);
   const a92 = occ && trav > 0 && ['Très modeste', 'Modeste', 'Intermédiaire'].includes(cat)
     ? (brut92 < P.d92min && cat !== 'Très modeste' ? 0 : brut92) : 0;
   const aides = Math.min(ampr + apold + aprime + a92, ctot);
@@ -387,7 +395,7 @@ function calc(e) {
   const mens = fin > 0 ? fin / (12 * dur) : 0;
   const totC = mprT + poldT, racC = m * (1 + P.fee) - totC;
   return {
-    m, dur, q, tantOk, occ, aut, ctot, hon: m * P.fee, ht, plafT, base, mprT, poldT, ampr, apold, cat,
+    m, dur, q, tantOk, occ, aut, pass, rate, ctot, hon: m * P.fee, ht, plafT, base, mprT, poldT, ampr, apold, cat,
     aprime, a92, aides, rac, elig, fin, cash, mens, ann: mens * 12, mens10: fin / 120, mens15: fin / 180, mens20: fin / 240,
     garT: fin / 1000 * P.garc * dur / 10, totC, racC, rac1: racC / P.ttot, travQ: trav, honQ: m * P.fee * q
   };
@@ -417,7 +425,7 @@ const EX = { m: 500000, dur: 15, tant: 62, st: 'bail' };
 
 const AIDES = [
   ["MaPrimeRénov' Copropriété",
-   "Éligible : les deux étapes dépassent le seuil de 35 % de gain (41 % puis 43 %) sans atteindre 50 %, d'où le taux de 30 %. L'immeuble sort de l'état de passoire (F avant travaux, D après) : bonus de 10 points. Les deux étapes sont comptées comme un seul programme ; avec deux dossiers séparés, la seconde (gain propre d'environ 2 %) ne serait pas éligible seule : à valider avec l'AMO.",
+   "Éligible : les deux étapes dépassent le seuil de 35 % de gain (41 % puis 43 %) sans atteindre 50 %, d'où le taux de 30 %. Si la façade en briquettes est autorisée (Mairie, Architecte des Bâtiments de France), l'immeuble sort de l'état de passoire (F avant travaux, D après) : bonus de 10 points. Sinon, il reste en F et le taux reste à 30 %. Les deux étapes sont comptées comme un seul programme ; avec deux dossiers séparés, la seconde (gain propre d'environ 2 %) ne serait pas éligible seule : à valider avec l'AMO.",
    "Anah (Agence nationale de l'habitat) ; aide collective versée au syndicat, répartie selon les tantièmes",
    ["Immeuble de plus de 15 ans", "Copropriété immatriculée au registre national, données à jour", "Au moins 65 % des lots en habitation principale (copropriété de 20 lots ou moins)", "Gain énergétique d'au moins 35 %", "Accompagnement par un AMO et entreprises RGE", "Évaluation énergétique avant et après travaux", "Maîtrise d'œuvre complète au-delà de 100 000 € de travaux", "Pas de chaudière fioul, gaz ou charbon"], 'd-mpr'],
   ["Aides individuelles MaPrimeRénov'",
@@ -425,18 +433,18 @@ const AIDES = [
    "Anah ; demande groupée déposée par le syndicat",
    ["Propriétaire occupant (résidence principale)", "Revenu fiscal de référence sous les plafonds Île-de-France au 1er janvier 2026"], 'd-prime'],
   ["Aide locale « Ma Rénov' »",
-   "Applicable : le projet est une rénovation globale (gain d'au moins 35 %) qui sort l'immeuble de l'état de passoire. Le règlement de septembre 2026 remplace le pourcentage par un forfait par copropriété ; la présentation de l'AMO reprend l'ancien calcul (10 % du TTC). À confirmer avec l'ALEC POLD.",
+   "Applicable : le projet est une rénovation globale (gain d'au moins 35 %). Le bonus sortie de passoire (4 000 €) suppose que la façade en briquettes soit autorisée. Le règlement de septembre 2026 remplace le pourcentage par un forfait par copropriété ; la présentation de l'AMO reprend l'ancien calcul (10 % du TTC). À confirmer avec l'ALEC POLD.",
    "Établissement public territorial Paris Ouest La Défense (POLD), dont fait partie la commune ; dossier déposé par l'ALEC POLD",
-   ["Au moins 75 % des logements en résidence principale", "Immeuble de plus de 15 ans", "Conseil de l'ALEC POLD obligatoire, demande déposée avant le début des travaux", "Audit énergétique ou étude préalable", "Entreprises RGE", "Toutes aides confondues, 75 % du coût TTC au maximum", "Aucune condition de ressources"], 'd-pold'],
+   ["Au moins 75 % des logements en résidence principale, soit 6 des 8 appartements", "Immeuble de plus de 15 ans", "Conseil de l'ALEC POLD obligatoire, demande déposée avant le début des travaux", "Audit énergétique ou étude préalable", "Entreprises RGE", "Toutes aides confondues, 75 % du coût TTC au maximum", "Aucune condition de ressources"], 'd-pold'],
   ["Aide départementale des Hauts-de-Seine",
-   "Applicable aux propriétaires occupants éligibles : le scénario fait gagner deux classes (F → D), ce qui ouvre le bonus de 1 000 €.",
+   "Applicable aux propriétaires occupants éligibles : si la façade en briquettes est autorisée, le scénario fait gagner deux classes (F → D), ce qui ouvre le bonus de 1 000 € ; sinon, pas de bonus.",
    "Département des Hauts-de-Seine (délibération du 3 juillet 2026 selon l'AMO) ; opérateur : SOLIHA Grand Paris",
    ["Propriétaire occupant (résidence principale) très modeste, modeste ou intermédiaire", "Logement de plus de 15 ans", "Dossier déposé avant le début des travaux", "Engagement d'occuper le logement 6 ans", "Aide inférieure à 500 € non versée, sauf ménages très modestes"], 'd-92'],
   ["Certificats d'économies d'énergie (CEE)",
-   "Applicable : l'isolation des murs, de la toiture et des planchers bas et la ventilation font partie des opérations standardisées ; le Coup de pouce « rénovation performante de bâtiment résidentiel collectif » a été prolongé en 2026. Montant à chiffrer par l'AMO à partir des devis.",
+   "À chiffrer : le cabinet AMO demande une simulation. Prime complémentaire versée à la fin des travaux, sur présentation des factures. Elle se calcule sur la surface habitable des logements : 2 100 kWh cumac d'économies d'énergie par m² (fiche BAR-TH-177), convertis en euros par l'acheteur des certificats ; en 2026, le Coup de pouce « rénovation performante de bâtiment résidentiel collectif » garantit au moins 27 € par m² habitable (41 € si le chauffage au gaz ou au fioul est remplacé par un système renouvelable).",
    "Dispositif national (Code de l'énergie) ; prime versée par un fournisseur d'énergie",
-   ["Offre de prime obtenue avant la signature des devis", "Entreprises RGE", "Non cumulable avec le bonus « copropriété fragile » (les CEE sont alors cédés à l'Anah)"], null,
-   "Variable selon les devis et les fiches standardisées : non comptée dans le simulateur tant que l'AMO ne l'a pas chiffrée."]
+   ["Gain énergétique d'au moins 35 %", "Offre de prime obtenue avant la signature des devis", "Entreprises RGE", "Versée à la fin des travaux, sur factures, après contrôle", "Non cumulable avec le bonus « copropriété fragile » (les CEE sont alors cédés à l'Anah)"], null,
+   "Non comptée dans le simulateur tant que la simulation du cabinet AMO n'est pas connue : il faut la surface habitable des logements."]
 ];
 const FIN = [
   ["Éco-PTZ collectif Rénovation Globale", "Éligible : le gain dépasse 35 %, d'où un plafond de 50 000 € par logement et une durée de 20 ans au plus.",
@@ -470,6 +478,7 @@ function read() {
   return {
     m: mBad || !Number.isFinite(m) ? 0 : m,
     dur: $('dur10').checked ? 10 : $('dur20').checked ? 20 : 15,
+    fac: !$('fac-non').checked,
     tant: tantBad ? NaN : tant,
     st: (document.querySelector('input[name=st]:checked') || {}).value || 'bail',
     rfr: num($('rfr').value),
@@ -519,7 +528,7 @@ function render() {
     ['Coût prévisionnel des travaux TTC', eur(r.m), eur(r.travQ)],
     ['Honoraires du cabinet AMO (7 %)', eur(r.hon), eur(r.honQ)],
     ['Travaux et honoraires', eur(r.m * (1 + P.fee)), eur(r.ctot), 'tot'],
-    ['MaPrimeRénov’ Copropriété : 40 % de ' + eur(r.base) + ' HT retenus', neg(r.mprT), neg(r.ampr)],
+    ['MaPrimeRénov’ Copropriété : ' + (r.pass ? '40' : '30') + ' % de ' + eur(r.base) + ' HT retenus', neg(r.mprT), neg(r.ampr)],
     ['Ma Rénov’ Paris Ouest La Défense', neg(r.poldT), neg(r.apold)],
     ['Prime MaPrimeRénov’ individuelle', '', neg(r.aprime)],
     ['Aide du Département des Hauts-de-Seine', '', neg(r.a92)],
@@ -532,10 +541,10 @@ function render() {
   ];
   $('t-calc').tBodies[0].innerHTML = rows.map(x => '<tr' + (x[3] ? ' class="' + x[3] + '"' : '') + '><td>' + esc(x[0]) + '</td><td class="r">' + esc(x[1]) + '</td><td class="r">' + esc(r.tantOk ? x[2] : '') + '</td></tr>').join('');
   const B = t => '<b>' + nb(t) + '</b>';
-  $('d-mpr').innerHTML = nb('40 % (30 % + 10 % de bonus passoire) du montant HT des travaux, pris en compte dans la limite de 25 000 € HT par logement, soit ' + eur(r.plafT) + ' HT pour les ' + P.nlog + ' logements (les locaux commerciaux n\u2019augmentent pas ce plafond, mais leurs travaux sont inclus) : ' + eur(r.mprT) + ' pour la copropriété, dont ') + B(eur(r.ampr) + ' pour vous') + '.';
+  $('d-mpr').innerHTML = nb((r.pass ? '40 % (30 % + 10 % de bonus passoire)' : '30 % (sans bonus passoire : façade refusée, l\u2019immeuble reste en F)') + ' du montant HT des travaux, pris en compte dans la limite de 25 000 € HT par logement, soit ' + eur(r.plafT) + ' HT pour les ' + P.nlog + ' logements (les locaux commerciaux n\u2019augmentent pas ce plafond, mais leurs travaux sont inclus) : ' + eur(r.mprT) + ' pour la copropriété, dont ') + B(eur(r.ampr) + ' pour vous') + '.';
   $('d-prime').innerHTML = nb('1 500 € (modestes) ou 3 000 € (très modestes). ') + B('Pour vous : ' + (r.occ ? eur(r.aprime) : '0 €')) + nb(r.occ ? ' (catégorie : ' + r.cat.toLowerCase() + ').' : ' (prime réservée aux propriétaires occupants).');
-  $('d-pold').innerHTML = nb('Forfait de 15 000 € (rénovation globale) + bonus sortie de passoire de 4 000 €, dans la limite de 75 % du coût TTC toutes aides confondues : ' + eur(r.poldT) + ' pour la copropriété, dont ') + B(eur(r.apold) + ' pour vous') + nb('. Autres bonus possibles de 4 000 € chacun (biosourcés, énergies renouvelables, qualité architecturale), non comptés.');
-  $('d-92').innerHTML = nb('Aide socle de 15 % à 60 % des travaux selon les revenus (15 % retenu par prudence), sur 7 000 € HT au maximum, + bonus de 1 000 € : ') + B(eur(r.a92) + ' pour vous') + nb(r.occ ? '.' : ' (réservée aux propriétaires occupants).');
+  $('d-pold').innerHTML = nb((r.pass ? 'Forfait de 15 000 € (rénovation globale) + bonus sortie de passoire de 4 000 €' : 'Forfait de 15 000 € (rénovation globale), sans bonus passoire (l\u2019immeuble reste en F)') + ', dans la limite de 75 % du coût TTC toutes aides confondues : ' + eur(r.poldT) + ' pour la copropriété, dont ') + B(eur(r.apold) + ' pour vous') + nb('. Autres bonus possibles de 4 000 € chacun (biosourcés, énergies renouvelables, qualité architecturale), non comptés.');
+  $('d-92').innerHTML = nb('Aide socle de 15 % à 60 % des travaux selon les revenus (15 % retenu par prudence), sur 7 000 € HT au maximum, ' + (r.pass ? '+ bonus de 1 000 € (gain de deux classes, F → D)' : 'sans le bonus de 1 000 € (l\u2019immeuble ne gagne pas deux classes)') + ' : ') + B(eur(r.a92) + ' pour vous') + nb(r.occ ? '.' : ' (réservée aux propriétaires occupants).');
   return { e, r };
 }
 
@@ -552,7 +561,7 @@ $('m').addEventListener('blur', () => fmtField('m'));
 $('m-range').addEventListener('input', () => { $('m').value = F0.format(Number($('m-range').value)); render(); });
 $('rfr').addEventListener('blur', () => fmtField('rfr'));
 ['tant', 'rfr', 'np'].forEach(id => $(id).addEventListener('input', render));
-document.querySelectorAll('input[name=dur],input[name=st]').forEach(x => x.addEventListener('change', render));
+document.querySelectorAll('input[name=dur],input[name=st],input[name=fac]').forEach(x => x.addEventListener('change', render));
 const bump = d => { const v = num($('np').value); const nv = Number.isFinite(v) ? Math.min(20, Math.max(1, Math.round(v) + d)) : 1; $('np').value = nv; render(); };
 $('np-m').addEventListener('click', () => bump(-1));
 $('np-p').addEventListener('click', () => bump(1));
