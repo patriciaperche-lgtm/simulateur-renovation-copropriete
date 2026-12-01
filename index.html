@@ -92,6 +92,9 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .lbl{margin:0;font:700 16px var(--sans);letter-spacing:0}
 .big{margin:6px 0 0;font:700 clamp(44px,6.4vw,72px)/1 var(--sans);letter-spacing:-.02em;color:var(--slate-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .sub{margin:10px 0 0;font-size:16px;line-height:1.45}
+.scope{margin:6px 0 2px;font:15px/1.4 var(--sans);color:var(--muted)}
+.scope b{color:var(--ink)}
+.scope mark{font-size:13px;font-weight:700}
 .pic{display:grid;grid-template-columns:minmax(104px,38%) minmax(0,1fr);grid-template-areas:"b l" "b p";gap:18px 24px;align-items:start;margin:26px 0 0}
 .bld{grid-area:b;align-self:stretch;position:relative;display:flex;flex-direction:column;min-height:230px;margin-top:14px}
 .chim{position:absolute;top:-16px;width:14px;height:20px;background:var(--roof);border-radius:2px 2px 0 0}
@@ -225,7 +228,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <div class="wrap grid">
 <form class="panel" id="form" novalidate>
 <h2>Vos informations&nbsp;: comment remplir le simulateur&nbsp;?</h2>
-<p class="intro">C'est ici que vous renseignez vos informations&nbsp;: <mark>complétez les cases vertes</mark> ci-dessous, ou <mark>cliquez dessus</mark> pour valider votre choix. Il vous est demandé le <mark>coût prévisionnel des travaux</mark> (partez sur <mark>500&nbsp;000&nbsp;€</mark>, scénario élevé et plausible selon le cabinet Magellan), l'<mark>autorisation ou non de la façade en briquettes</mark> (selon la réponse de la Mairie et de l'Architecte des Bâtiments de France), la <mark>durée de l'éco-prêt</mark> (plusieurs durées sont possibles dans notre cas), <mark>vos tantièmes</mark> et <mark>votre statut</mark>&nbsp;; si vous êtes occupant, votre <mark>revenu fiscal de référence</mark> et le <mark>nombre de personnes</mark> du logement. Exemple pré-rempli&nbsp;: 62 tantièmes, bailleur.</p>
+<p class="intro">C'est ici que vous renseignez vos informations&nbsp;: <mark>complétez les cases vertes</mark> ci-dessous, ou <mark>cliquez dessus</mark> pour valider votre choix. Il vous est demandé le <mark>coût prévisionnel des travaux</mark> (partez sur <mark>500&nbsp;000&nbsp;€</mark>, scénario élevé et plausible selon le cabinet Magellan), <mark>vos tantièmes</mark> et <mark>votre statut</mark>&nbsp;; si vous êtes occupant, votre <mark>revenu fiscal de référence</mark> et le <mark>nombre de personnes</mark> du logement. Choisissez ensuite l'<mark>autorisation ou non de la façade en briquettes</mark> (selon la réponse de la Mairie et de l'Architecte des Bâtiments de France) et la <mark>durée de l'éco-prêt</mark>&nbsp;: plusieurs durées sont possibles, mais une seule sera votée pour tous en assemblée générale. Exemple pré-rempli&nbsp;: 62 tantièmes, bailleur.</p>
 <noscript><p class="err">Le simulateur a besoin de JavaScript pour calculer.</p></noscript>
 <fieldset class="grp"><legend>Le projet</legend>
 <div class="field">
@@ -235,23 +238,6 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <p class="help">Faites glisser le curseur, ou saisissez le montant, pour modifier le coût prévisionnel des travaux de toute la copropriété, TVA à 5,5&nbsp;% comprise. N'ajoutez pas les honoraires du cabinet AMO&nbsp;: ils sont comptés automatiquement.</p>
 <p class="err" id="e-m" hidden>Indiquez un montant en euros, sans lettres.</p>
 </div>
-<fieldset class="field"><legend class="lab">Façade en briquettes</legend>
-<div class="cards c2">
-<input type="radio" name="fac" id="fac-oui" value="oui" checked><label for="fac-oui"><b>Autorisée</b><span>L'immeuble passe de F à D et sort de l'état de passoire</span></label>
-<input type="radio" name="fac" id="fac-non" value="non"><label for="fac-non"><b>Refusée</b><span>L'immeuble reste en F</span></label>
-</div>
-<p class="help">La rénovation de la façade en briquettes doit être autorisée par la Mairie et l'Architecte des Bâtiments de France. Choisissez «&nbsp;Autorisée&nbsp;»&nbsp;: l'immeuble sort de l'état de passoire, MaPrimeRénov' Copropriété passe à 40&nbsp;% (30&nbsp;% + 10&nbsp;% de bonus) et les bonus passoire de Ma Rénov' POLD et du Département s'ajoutent. Choisissez «&nbsp;Refusée&nbsp;»&nbsp;: l'immeuble reste en F, MaPrimeRénov' Copropriété reste à 30&nbsp;%, sans ces bonus. Tant que la réponse n'est pas connue, comparez les deux cas.</p>
-</fieldset>
-<fieldset class="field"><legend class="lab">Durée de l'éco-prêt à taux zéro</legend>
-<div class="seg">
-<input type="radio" name="dur" id="dur7" value="7"><label for="dur7">7 ans</label>
-<input type="radio" name="dur" id="dur10" value="10"><label for="dur10">10 ans</label>
-<input type="radio" name="dur" id="dur12" value="12"><label for="dur12">12 ans</label>
-<input type="radio" name="dur" id="dur15" value="15" checked><label for="dur15">15 ans</label>
-<input type="radio" name="dur" id="dur20" value="20"><label for="dur20">20 ans</label>
-</div>
-<p class="help">Choisissez la durée de l'éco-prêt à taux zéro&nbsp;: 7, 10, 12, 15 ou 20 ans. La durée définitive sera la même pour tous, votée en assemblée générale.</p>
-</fieldset>
 </fieldset>
 <fieldset class="grp"><legend>Votre lot</legend>
 <div class="field">
@@ -294,23 +280,43 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 </div>
 </div>
 </fieldset>
+<fieldset class="grp"><legend>Les choix communs à toute la copropriété</legend>
+<fieldset class="field"><legend class="lab">Façade en briquettes</legend>
+<div class="cards c2">
+<input type="radio" name="fac" id="fac-oui" value="oui" checked><label for="fac-oui"><b>Autorisée</b><span>L'immeuble passe de F à D et sort de l'état de passoire</span></label>
+<input type="radio" name="fac" id="fac-non" value="non"><label for="fac-non"><b>Refusée</b><span>L'immeuble reste en F</span></label>
+</div>
+<p class="help">La rénovation de la façade en briquettes doit être autorisée par la Mairie et l'Architecte des Bâtiments de France. Choisissez «&nbsp;Autorisée&nbsp;»&nbsp;: l'immeuble sort de l'état de passoire, MaPrimeRénov' Copropriété passe à 40&nbsp;% (30&nbsp;% + 10&nbsp;% de bonus) et les bonus passoire de Ma Rénov' POLD et du Département s'ajoutent. Choisissez «&nbsp;Refusée&nbsp;»&nbsp;: l'immeuble reste en F, MaPrimeRénov' Copropriété reste à 30&nbsp;%, sans ces bonus. Tant que la réponse n'est pas connue, comparez les deux cas.</p>
+</fieldset>
+<fieldset class="field"><legend class="lab">Durée de l'éco-prêt à taux zéro</legend>
+<div class="seg">
+<input type="radio" name="dur" id="dur7" value="7"><label for="dur7">7 ans</label>
+<input type="radio" name="dur" id="dur10" value="10"><label for="dur10">10 ans</label>
+<input type="radio" name="dur" id="dur12" value="12"><label for="dur12">12 ans</label>
+<input type="radio" name="dur" id="dur15" value="15" checked><label for="dur15">15 ans</label>
+<input type="radio" name="dur" id="dur20" value="20"><label for="dur20">20 ans</label>
+</div>
+<p class="help">Choisissez la durée de l'éco-prêt à taux zéro&nbsp;: 7, 10, 12, 15 ou 20 ans. Cette durée vaut pour tout le monde&nbsp;: les copropriétaires voteront une seule durée en assemblée générale, la même pour tous.</p>
+</fieldset>
+</fieldset>
 <p class="privacy">Vos données restent dans votre navigateur&nbsp;: rien n'est envoyé ni enregistré.</p>
 </form>
 <aside class="panel out" id="part">
 <h2 class="lbl">Votre reste à charge</h2>
+<p class="scope" id="o-scope"></p>
 <p class="big" id="o-rac" aria-live="polite"></p>
 <p class="sub" id="o-sub"></p>
 <div class="pic">
 <div class="bld" id="bld" aria-hidden="true">
 <i class="chim c1"></i><i class="chim c2"></i><div class="roof"></div>
-<div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-ind" id="b-ind"></div><div class="lay l-col" id="b-col"></div>
+<div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-col" id="b-col"></div><div class="lay l-ind" id="b-ind"></div>
 <div class="wins"><i class="win arch rail"></i><i class="win arch rail"></i><i class="win wide blind rail"></i><i class="win rail"></i><i class="win rail"></i><i class="win wide rail"></i><i class="win blind rail"></i><i class="win rail"></i><i class="win wide rail"></i><i class="win blind rail"></i><i class="win rail"></i><i class="win wide rail"></i><div class="rdc"><i class="win bars"></i><i class="door"></i><i class="door2"></i></div></div></div>
 <div class="ground"></div><i class="stoop"></i>
 </div>
 <ul class="legend">
 <li><i class="sw rac"></i><span>Votre reste à charge</span><b id="g-rac"></b></li>
-<li><i class="sw ind"></i><span>Aides individuelles</span><b id="g-ind"></b><small id="g-indn"></small></li>
 <li><i class="sw col"></i><span>Aides collectives</span><b id="g-col"></b><small>MaPrimeRénov' Copropriété, Ma Rénov' POLD et CEE</small></li>
+<li><i class="sw ind"></i><span>Aides individuelles</span><b id="g-ind"></b><small id="g-indn"></small></li>
 </ul>
 <div class="ptz">
 <p class="lbl">Éco-prêt à taux zéro sur <span id="o-dur"></span></p>
@@ -619,6 +625,10 @@ function render() {
     : 'Pour ' + n + (n > 1 ? ' personnes' : ' personne') + ' : très modeste jusqu\u2019à ' + eur(tm) + ', modeste jusqu\u2019à ' + eur(mo) + ', intermédiaire jusqu\u2019à ' + eur(it) + ', au-delà : supérieure. Elle détermine votre prime MaPrimeRénov\u2019 et l\u2019aide du Département.');
   const ready = r.tantOk && r.ctot > 0;
   setT('o-rac', ready ? eur(r.rac) : 'À calculer');
+  const ST = { occ: 'occupant', bail: 'bailleur', aut: 'autre statut' };
+  const isEx = e.m === EX.m && e.tant === EX.tant && e.st === EX.st && e.fac;
+  $('o-scope').innerHTML = !r.tantOk ? 'Simulation pour vos tantièmes, à renseigner'
+    : 'Simulation pour <b>' + esc(F0.format(e.tant)) + ' tantièmes</b>, <b>' + ST[e.st] + '</b>' + (isEx ? ' <mark>exemple pré-rempli</mark>' : '');
   setT('o-sub', !r.tantOk ? 'Indiquez vos tantièmes pour voir votre part.' : r.ctot <= 0 ? 'Indiquez le montant des travaux pour voir votre part.'
     : 'Sur ' + eur(r.ctot) + ' de travaux et d’honoraires à votre charge, les aides en couvrent ' + eur(r.aides) + ', soit ' + Math.round(r.aides / r.ctot * 100) + SP + '%.');
   const raw = r.ampr + r.apold + r.acee + r.aprime + r.a92, k = raw > 0 ? r.aides / raw : 0;
