@@ -8,7 +8,7 @@
 <style>
 /* VOICE   outil d'argent entre voisins : posé, exact, rassurant
    IDEA    l'appel de fonds du syndic, redessiné : votre lot, votre quote-part, vos lignes
-   PICTURE l'immeuble, d'après le croquis : toit plat et deux cheminées, 3 colonnes de fenêtres, au rez-de-chaussée le commerce (gauche), l'entrée avec perron et le local (droite) qui se remplit d'aides depuis le sol
+   PICTURE l'immeuble, d'après le dessin de la façade : toit plat et deux cheminées, fenêtres cintrées au dernier étage, balcons, rez-de-chaussée en pierre avec fenêtre à barreaux (commerce), porte d'entrée et perron de 3 marches, porte du local à droite qui se remplit d'aides depuis le sol
    COLOUR  crème #F0EFEB, ardoise #4A6275 dominant, sauge #9FC7AA = cases à remplir et aides, sable #D6CE95 = aides individuelles
    TYPE    Georgia pour titres et textes, Arial pour libellés, champs et montants
    LAYOUT  ordinateur : saisie à gauche, votre part en direct à droite ; téléphone : titre, part, saisie, barre fixe */
@@ -94,22 +94,27 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 .sub{margin:10px 0 0;font-size:16px;line-height:1.45}
 .pic{display:grid;grid-template-columns:minmax(104px,38%) minmax(0,1fr);grid-template-areas:"b l" "b p";gap:18px 24px;align-items:start;margin:26px 0 0}
 .bld{grid-area:b;align-self:stretch;position:relative;display:flex;flex-direction:column;min-height:230px;margin-top:14px}
-.chim{position:absolute;top:-17px;width:15px;height:21px;background:var(--roof);border-radius:2px 2px 0 0}
-.chim::before{content:"";position:absolute;top:0;left:-3px;right:-3px;height:5px;background:var(--roof);border-radius:2px}
-.chim.c1{left:16%}.chim.c2{right:12%;top:-14px;height:18px}
-.roof{height:11px;margin:0 -7px;background:var(--roof);border-radius:3px 3px 0 0}
+.chim{position:absolute;top:-16px;width:14px;height:20px;background:var(--roof);border-radius:2px 2px 0 0}
+.chim.c1{left:6%}.chim.c2{right:6%}
+.roof{height:12px;margin:0 -8px;background:var(--roof);border-radius:3px 3px 0 0}
 .facade{position:relative;flex:1;display:flex;flex-direction:column;background:var(--bg);border:3px solid var(--roof);border-top:0;overflow:hidden}
 .lay{flex:0 1 0;transition:flex-grow .6s ease}
 .l-rac{background:var(--rac)}.l-ind{background:var(--sand)}.l-col{background:var(--sage)}
-.wins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.wins *{vector-effect:non-scaling-stroke;stroke-width:2;stroke-linejoin:round}
-.wins .w{fill:rgba(240,239,235,.38);stroke:rgba(240,239,235,.85)}
-.wins .m{fill:none;stroke:rgba(240,239,235,.85)}
-.wins .d{fill:rgba(30,42,51,.4);stroke:rgba(240,239,235,.85)}
-.wins .aw{fill:var(--sand);stroke:none}
-.bld.empty .wins .w,.bld.empty .wins .m,.bld.empty .wins .d{stroke:var(--line)}
+.wins{position:absolute;inset:14px 12px 0;display:grid;grid-template-columns:1fr 1fr 1.45fr;grid-template-rows:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);gap:12px 14px;pointer-events:none}
+.win{position:relative;background:rgba(240,239,235,.38);border:2px solid rgba(240,239,235,.85);border-radius:3px 3px 0 0}
+.win.arch{border-radius:50% 50% 2px 2px/32% 32% 2px 2px}
+.win.wide{align-self:center;height:80%}
+.win.blind{background:repeating-linear-gradient(180deg,rgba(240,239,235,.62) 0 2px,rgba(240,239,235,.24) 2px 6px)}
+.win.rail::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-3px;height:32%;border-top:2px solid rgba(240,239,235,.92);background:repeating-linear-gradient(90deg,rgba(240,239,235,.78) 0 2px,transparent 2px 7px)}
+.rdc{grid-column:1/-1;margin:0 -12px;padding:8px 12px 0;border-top:5px solid var(--roof);display:grid;grid-template-columns:1fr 1fr 1.45fr;column-gap:14px;align-items:end}
+.rdc .bars{align-self:center;height:50%;border-radius:2px;background:repeating-linear-gradient(90deg,rgba(240,239,235,.88) 0 2px,rgba(240,239,235,.3) 2px 7px)}
+.rdc .door{justify-self:center;width:78%;height:100%;background:rgba(30,42,51,.45);border:2px solid rgba(240,239,235,.85);border-bottom:0;border-radius:3px 3px 0 0}
+.rdc .door2{justify-self:end;width:44%;height:88%;background:rgba(240,239,235,.3);border:2px solid rgba(240,239,235,.85);border-bottom:0;border-radius:2px 2px 0 0}
+.bld.empty .win,.bld.empty .rdc .door,.bld.empty .rdc .door2{border-color:var(--line)}
+.bld{container-type:inline-size}
+@container (max-width:170px){.wins{gap:8px 8px;inset:10px 8px 0}.rdc{margin:0 -8px;padding:6px 8px 0;column-gap:8px}.win.rail::after{background:none;height:24%;left:-2px;right:-2px}.win.blind{background:repeating-linear-gradient(180deg,rgba(240,239,235,.62) 0 2px,rgba(240,239,235,.24) 2px 5px)}.rdc .door{width:88%}}
 .ground{height:8px;margin:0 -12px;background:var(--roof);border-radius:0 0 4px 4px}
-.stoop{position:absolute;bottom:-15px;left:49.5%;width:34%;height:15px;transform:translateX(-50%);background:linear-gradient(var(--roof) 0 44%,var(--bg) 44% 54%,var(--roof) 54%);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.stoop{position:absolute;bottom:-15px;left:calc(29px + (100% - 58px) * 1.5 / 3.45);width:calc((100% - 58px) / 3.45 * 1.15);height:15px;transform:translateX(-50%);background:linear-gradient(var(--roof) 0 30%,var(--bg) 30% 37%,var(--roof) 37% 63%,var(--bg) 63% 70%,var(--roof) 70%);clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
 .bld{margin-bottom:15px}
 .legend{grid-area:l;list-style:none;margin:0;padding:0;display:grid;gap:14px;font:15px/1.35 var(--sans)}
 .legend li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:1px 10px;align-items:center}
@@ -299,7 +304,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--sage)}
 <div class="bld" id="bld" aria-hidden="true">
 <i class="chim c1"></i><i class="chim c2"></i><div class="roof"></div>
 <div class="facade"><div class="lay l-rac" id="b-rac"></div><div class="lay l-ind" id="b-ind"></div><div class="lay l-col" id="b-col"></div>
-<svg class="wins" viewBox="0 0 100 160" preserveAspectRatio="none" focusable="false"><path class="w" d="M10 30V15A10.5 7 0 0 1 31 15V30Z"/><path class="w" d="M38 30V15A10.5 7 0 0 1 59 15V30Z"/><rect class="w" x="66" y="12" width="25" height="15"/><rect class="w" x="10" y="37" width="21" height="21"/><rect class="w" x="38" y="37" width="21" height="21"/><rect class="w" x="66" y="40" width="25" height="16"/><rect class="w" x="10" y="65" width="21" height="21"/><rect class="w" x="38" y="65" width="21" height="21"/><rect class="w" x="66" y="68" width="25" height="16"/><path class="m" d="M66 72H91"/><rect class="w" x="10" y="93" width="21" height="21"/><path class="m" d="M10 103H31"/><rect class="w" x="38" y="93" width="21" height="21"/><path class="m" d="M48.5 93V114M38 101H59"/><rect class="w" x="66" y="96" width="25" height="16"/><path class="m" d="M66 105H91"/><rect class="aw" x="9" y="124" width="23" height="3"/><rect class="w" x="10" y="128" width="21" height="17"/><rect class="d" x="39.5" y="122" width="19" height="40"/><rect class="aw" x="66" y="119" width="26" height="3"/><rect class="w" x="67" y="123" width="24" height="39"/><path class="m" d="M79 123V162"/></svg></div>
+<div class="wins"><i class="win arch rail"></i><i class="win arch rail"></i><i class="win wide blind rail"></i><i class="win rail"></i><i class="win rail"></i><i class="win wide rail"></i><i class="win blind rail"></i><i class="win rail"></i><i class="win wide rail"></i><i class="win blind rail"></i><i class="win rail"></i><i class="win wide rail"></i><div class="rdc"><i class="win bars"></i><i class="door"></i><i class="door2"></i></div></div></div>
 <div class="ground"></div><i class="stoop"></i>
 </div>
 <ul class="legend">
